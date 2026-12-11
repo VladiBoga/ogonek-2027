@@ -151,12 +151,9 @@ textarea{width:100%;min-height:120px;font:16px/1.5 Manrope,sans-serif;color:var(
 <section class="band" id="pult">
   <div class="wrap">
     <h2>Пульт ведущего</h2>
-    <p class="lead">Начисляйте очки командам. Каждый плюс падает и в общий банк огоньков, штрафы банк не трогают.</p>
+    <p class="lead">Подключите телефоны гостей: каждый телефон — участник со своим зверем и ником. В каждой игре сверху можно выбрать, как играем: каждый за себя или один телефон на пару. Очки участников падают в общий банк огоньков.</p>
     <div class="pult">
-      <div>
-        <div class="teams" id="teams"></div>
-        <div class="tools"><button class="btn o s" id="addTeam">Добавить команду</button><button class="btn o s" id="zero">Обнулить счёт</button></div>
-      </div>
+      <div><div id="bzPult" class="bzp" style="margin:0"></div></div>
       <div class="card">
         <h3 style="margin:0">Кто сегодня ведёт?</h3>
         <p class="hint">Имена через запятую или с новой строки. Перед каждой большой игрой крутите заново.</p>
@@ -165,8 +162,7 @@ textarea{width:100%;min-height:120px;font:16px/1.5 Manrope,sans-serif;color:var(
         <div class="tools"><button class="btn" id="spin">Крутить</button></div>
       </div>
     </div>
-    <p class="hint">Команды и имена здесь для примера, перепишите на свои или сделайте команды из подключённых телефонов.</p>
-    <div id="bzPult" class="bzp"></div>
+    <div hidden><div id="teams"></div><button id="addTeam"></button><button id="zero"></button></div>
   </div>
 </section>
 
@@ -277,8 +273,11 @@ input[type=file]{font:15px Manrope,sans-serif;color:var(--ink);margin-top:10px;m
 .tteam span{font-weight:800;margin-right:4px}
 .bzp{margin-top:22px;background:var(--bg3);border:1px solid var(--line);border-radius:18px;padding:18px}
 .bzp[hidden]{display:none}
+.seg{display:inline-flex;border:2px solid var(--gold);border-radius:999px;overflow:hidden}.seg button{font:800 14px Manrope,sans-serif;background:transparent;color:var(--gold);border:0;padding:8px 14px;min-height:40px;cursor:pointer}.seg button.on{background:var(--gold);color:#3a0508}
+.sclab{align-self:center;font-weight:800;color:var(--mute);margin-right:4px}
 #bzPop{margin:0 0 12px}
 #bzPop .svm{display:none}
+.mi{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;width:min(240px,100%)}
 .bzp h3{margin:0 0 6px;font:400 30px Lobster,Georgia,serif;color:var(--gold)}
 .bzgrid{display:grid;grid-template-columns:minmax(160px,260px) minmax(0,1fr);gap:22px;align-items:start}
 .qrbox{background:#fff;border-radius:14px;padding:8px}.qrbox svg{display:block;width:100%;height:auto}
@@ -307,7 +306,7 @@ input[type=file]{font:15px Manrope,sans-serif;color:var(--ink);margin-top:10px;m
 @media(max-width:700px){.board{grid-template-columns:minmax(0,1.4fr) repeat(5,minmax(0,1fr))}.th{font-size:12px;padding:4px 6px}.cell{font-size:18px}}
 </style>
 <section class="game" id="game" hidden aria-label="Твояк">
-  <div class="gtop"><h2 id="gTitle">Твояк</h2><span class="sc" id="gHost"></span><button class="btn o s" id="gPhones" hidden>Телефоны и QR</button><button class="btn o s" id="gBack">На главную</button></div>
+  <div class="gtop"><h2 id="gTitle">Твояк</h2><span class="sc" id="gHost"></span><div class="seg" id="gMode"><button data-gm="solo">Каждый за себя</button><button data-gm="team">Парами / командами</button></div><button class="btn o s" id="gPhones" hidden>Телефоны и QR</button><button class="btn o s" id="gBack">На главную</button></div>
   <div id="bzPop" class="bzp" hidden></div>
   <div class="gbody" id="gBody"></div>
   <div class="scores" id="gScores"></div>
@@ -2651,10 +2650,11 @@ const GF=[
 const P=['В 2027 году вы наконец разберёте папку «Загрузки». Ну, начнёте.','Кто-то за этим столом завтра напишет вам «ну ты вчера дал». Готовьтесь.','Год будет щедрым: на премии, на отпуск и на мемы в общем чате.','Вас ждёт неожиданная встреча. Скорее всего, с весами после праздников.','Ваш план на год сбудется на 80%. Оставшиеся 20% — это и был спортзал.','В этом году вы скажете «я же говорил» минимум двенадцать раз. И будете правы.','Деньги придут откуда не ждали. Проверьте карманы зимней куртки.','Вас повысят. Если не на работе, то в рейтинге лучших гостей этого вечера.','Предсказание недоступно: печенька тоже отмечает. Возьмите следующую.','Весь год ваш Wi-Fi будет ловить везде, где вы захотите.','Вы найдёте второй носок. И, возможно, смысл жизни. Но сначала носок.','Ваша следующая поездка будет дальше, чем вы планировали, и лучше, чем вы ожидали.','Танцуйте сегодня так, будто видео-поздравление уже снимают.','Кто первым скажет тост после этой печеньки, тому весь январь будет везти.','Ваш оливье в этом году признают лучшим. Хотя бы вы сами.','Сегодня вы выиграете в одной из игр. В какой — сюрприз.','Всё, что вы откладывали «на после праздников», наконец случится. В 2028-м.','Ваш талант чистить мандарины одной спиралью заметят нужные люди.','Год обещает много поводов для гордости и ни одного для оправданий.','Задание: обнимите соседа слева. Предсказание: он оценит.','Вас ждёт отпуск без единого рабочего сообщения. Начните тренироваться: выключите уведомления прямо сейчас.','Самое лучшее в этом году случится во вторник. Какой именно — не уточняется.','В этом году вы станете чуточку спокойнее. Начиная с завтрашнего обеда.','Вам повезёт там, где нужно рискнуть. Например, в «Твояке» на вопросе за 500.','Огненная Лошадь уходит, приходит Коза. Звёзды говорят: ваше упрямство наконец окупится.','О вашем главном достижении года вы расскажете на следующем огоньке.','Кто-то тайно считает вас самым смешным в компании. Он сейчас в этой комнате.','В 2027-м вы научитесь говорить «нет» лишним делам и «да» хорошим людям.','Ваш новый год начнётся с хорошей новости. Возможно, вы её прочитаете уже утром первого.','Через год вы откроете эту же страницу и скажете: «а ведь сбылось».'];
 
 const KEY='ogonek27';
-const DEF={bank:45,teams:[{n:'Оливье',s:30},{n:'Мандарины',s:20},{n:'Шампанское',s:15}],ov:{},og:{},names:'Аня, Дима, Катя, Серёжа, Ару, Тимур, Лена, Макс',used:[]};
+const DEF={bank:45,teams:[],ov:{},og:{},names:'Аня, Дима, Катя, Серёжа, Ару, Тимур, Лена, Макс',used:[]};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.teams)S=JSON.parse(JSON.stringify(DEF));
+S.teams=S.teams.filter(t=>t.pid||!['Оливье','Мандарины','Шампанское'].includes(t.n));S.teamsPhones=true;S.gmode=S.gmode||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>S);
 
@@ -2703,7 +2703,7 @@ $('#prog').innerHTML=G.map((g,i)=>g.mid?`<div class="row mid"><div class="t">${g
 let tmr=null;
 $('#prog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.mid){salute(10);return}
- const g=G[+b.dataset.g];if(g.play==='sv'){openGame();return}if(g.play){const m=OG.games[g.play];if(m){try{m.start()}catch(x){console.error(x);closeGame();open(`<h3>${g.n}</h3><p>Игра не запустилась. Обновите страницу и попробуйте ещё раз.</p>`)}}else open(`<h3>${g.n}</h3><p>${g.d}</p><p class="hint">Экран этой игры ещё собирается.</p>`);return}if(g.go){location.hash=g.go.slice(1);return}
+ const g=G[+b.dataset.g];if(g.play==='sv'){openGame();return}if(g.play){CUR=g.play;const m=OG.games[g.play];if(m){try{m.start();gmDraw()}catch(x){console.error(x);closeGame();open(`<h3>${g.n}</h3><p>Игра не запустилась. Обновите страницу и попробуйте ещё раз.</p>`)}}else open(`<h3>${g.n}</h3><p>${g.d}</p><p class="hint">Экран этой игры ещё собирается.</p>`);return}if(g.go){location.hash=g.go.slice(1);return}
  if(g.rules){let left=300;open(`<h3>Стикермен</h3><ol><li>Каждый получает 5–10 бумажных стикеров размером с монету.</li><li>Включаем музыку и танцуем. Задача: приклеить все свои стикеры на одежду других так, чтобы они не заметили.</li><li>Можно объединяться: пока один отвлекает, другой клеит.</li><li>Если «жертва» поймала вас за руку, стикер клеится на вас.</li><li>Стикеры на мебели, шторах и ёлочных игрушках — сразу дисквалификация.</li><li>Побеждает тот, кто первым избавился от всех стикеров.</li></ol><div class="timer" id="tm">5:00</div><div class="tools" style="justify-content:center"><button class="btn" id="tgo">Старт</button><button class="btn o" id="tst">Стоп</button></div>`);
   const show=()=>{const el=$('#tm');if(el)el.textContent=`${left/60|0}:${pad(left%60)}`};
   $('#tgo').onclick=()=>{if(tmr)return;tmr=setInterval(()=>{left--;show();if(left<=0){clearInterval(tmr);tmr=null;salute(6);const el=$('#tm');if(el)el.textContent='Стоп!'}},1000)};
@@ -2756,22 +2756,25 @@ $('#reset').onclick=()=>open(`<h3>Начать вечер с нуля?</h3><p>Б
 $('#mb').addEventListener('click',e=>{if(e.target.id==='rsn')close();if(e.target.id==='rsy'){S.bank=0;S.teams.forEach(t=>t.s=0);S.ov={};S.og={};S.used=[];S.sv=JSON.parse(JSON.stringify(SV0));save();bank();drawTeams();drawV();drawG();close()}});
 
 
+let CUR='';
+const gmDraw=()=>{const m=(S.gmode||{})[CUR]||'solo';document.querySelectorAll('#gMode button').forEach(x=>x.classList.toggle('on',x.dataset.gm===m))};
+document.getElementById('gMode').addEventListener('click',e=>{const x=e.target.closest('button[data-gm]');if(!x||!CUR)return;S.gmode=S.gmode||{};S.gmode[CUR]=x.dataset.gm;save();gmDraw();try{bzAll()}catch(err){}if(mode==='sv')gScores();else if(mode)ogBar()});
 /* ===== Твояк ===== */
 const SV=JSON.parse(document.getElementById('sv-data').textContent);
 const SV0={k:0,used:{},pts:[],host:'',cat:'',catSeen:0,done:[]};
-if(!S.sv)S.sv=JSON.parse(JSON.stringify(SV0));S.sv.players=S.sv.players||[];if(!S.sv.room)S.sv.room='og27-'+Math.random().toString(36).slice(2,8);
+if(!S.sv)S.sv=JSON.parse(JSON.stringify(SV0));S.sv.pm=false;S.sv.players=S.sv.players||[];if(!S.sv.room)S.sv.room='og27-'+Math.random().toString(36).slice(2,8);
 const GM=$('#game'),gb=$('#gBody');let qT=null,actx=null;
 const svp=i=>S.sv.pts[i]||0;
 const beep=()=>{try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=520;g.gain.value=.25;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.5)}catch(e){}};
 const stopT=()=>{clearInterval(qT);qT=null};
 const startT=sec=>{stopT();let left=sec;const b=$('#tb');if(!b)return;b.style.transition='none';b.style.width='100%';void b.offsetWidth;b.style.transition='';
  qT=setInterval(()=>{left--;const e=$('#tb');if(!e){stopT();return}e.style.width=(left/sec*100)+'%';if(left<=0){stopT();beep()}},1000)};
-const gScores=()=>{$('#gScores').innerHTML=S.sv.pm&&S.sv.players.length?S.sv.players.slice().sort((a,b)=>b.pts-a.pts).map(p=>`<div class="sc"><i class="dot ${BZ.conns[p.pid]?'on':''}"></i>${pn(p)}<b>${p.pts}</b></div>`).join(''):S.teams.map((t,i)=>`<div class="sc">${t.pid&&pl(t.pid)?pav(pl(t.pid)):''}${esc(t.n)}<b>${svp(i)}</b></div>`).join('');$('#gHost').textContent=S.sv.host?'Ведущий: '+S.sv.host:'Ведущий не выбран'};
-const openGame=()=>{mode='sv';tbHide();$('#gHost').hidden=false;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}GM.hidden=false;document.body.style.overflow='hidden';S.sv.k?svBoard():svSetup()};
+const gScores=()=>{$('#gScores').innerHTML=(S.teams.length&&!(S.sv.pm&&S.sv.players.length)?gmLab():'')+(S.sv.pm&&S.sv.players.length?S.sv.players.slice().sort((a,b)=>b.pts-a.pts).map(p=>`<div class="sc"><i class="dot ${BZ.conns[p.pid]?'on':''}"></i>${pn(p)}<b>${p.pts}</b></div>`).join(''):S.teams.map((t,i)=>`<div class="sc">${t.pid&&pl(t.pid)?pav(pl(t.pid)):''}${esc(t.n)}<b>${svp(i)}</b></div>`).join(''));$('#gHost').textContent=S.sv.host?'Ведущий: '+S.sv.host:'Ведущий не выбран'};
+const openGame=()=>{CUR='sv';gmDraw();mode='sv';tbHide();$('#gHost').hidden=false;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}GM.hidden=false;document.body.style.overflow='hidden';S.sv.k?svBoard():svSetup()};
 const closeGame=()=>{stopT();mode='';tbHide();const pp=$('#bzPop');if(pp)pp.hidden=true;GM.hidden=true;document.body.style.overflow=''};
 $('#gBack').onclick=closeGame;
 const svSetup=()=>{stopT();$('#gTitle').textContent='Твояк';
- gb.innerHTML=`<p class="lead" style="margin:0 0 16px">Выберите игру: в каждой 10 тем по 5 вопросов. Играют команды с пульта ведущего или каждый сам за себя с телефона. Верный ответ даёт очки игры, а в банк падает по огоньку за каждые 100 очков. Неверный ответ отнимает очки, но не огоньки.</p>
+ gb.innerHTML=`<p class="lead" style="margin:0 0 16px">Выберите игру: в каждой 10 тем по 5 вопросов. Играют участники с телефонов (или добавленные вручную). Верный ответ даёт очки игры, а в банк падает по огоньку за каждые 100 очков. Неверный ответ отнимает очки, но не огоньки.</p>
  <div class="gpick">${SV.map((g,k)=>`<button class="gp ${S.sv.done.includes(k)?'done':''}" data-k="${k}"><b>Игра ${k+1}</b><small>${g.slice(0,3).map(t=>esc(t.t)).join(' · ')} и ещё 7${S.sv.done.includes(k)?'<br>Уже сыграна':''}</small></button>`).join('')}</div>
  <div class="tools" style="margin-top:18px"><button class="btn" id="gSpin">Выбрать ведущего случайно</button></div><div id="bzPanel" class="bzp"></div>`;gScores();bzRender()};
 const svBoard=()=>{stopT();tbHide();bzIdle();const g=SV[S.sv.k-1];$('#gTitle').textContent='Твояк · игра '+S.sv.k;
@@ -2806,6 +2809,7 @@ gb.addEventListener('click',e=>{if(mode!=='sv')return;const b=e.target.closest('
 addEventListener('keydown',e=>{if(GM.hidden||!modal.hidden)return;if(mode!=='sv'){if(e.key==='Escape'){ogEsc?ogEsc():closeGame()}return}if(e.key==='Escape'){$('#avaScr')?(S.sv.k?svBoard():svSetup()):$('.qv #qa')?svBoard():closeGame()}if(e.key===' '&&$('#qa')){e.preventDefault();svAns()}});
 
 /* ===== Кнопки с телефонов (хост) ===== */
+const scR=()=>{if(mode==='sv')gScores();else if(mode)ogBar()};
 const ANI=window.OG_ANIMALS=[['🦊','#ff8a3d','Лиса'],['🐻','#a0522d','Медведь'],['🐼','#e8e8e8','Панда'],['🐯','#ffb020','Тигр'],['🦁','#f2c14e','Лев'],['🐸','#56c271','Лягушка'],['🐵','#c98b5a','Обезьяна'],['🐧','#5aa9e6','Пингвин'],['🦉','#8d6e63','Сова'],['🐨','#9eb3c2','Коала'],['🐰','#ffc0d9','Кролик'],['🐱','#ffd27f','Кот'],['🐶','#d9a066','Пёс'],['🦄','#d7b4ff','Единорог'],['🐷','#ff9eb5','Поросёнок'],['🦒','#f4c95d','Жираф'],['🐙','#ff6f91','Осьминог'],['🦔','#b08968','Ёж'],['🐺','#90a4ae','Волк'],['🐮','#f5f5f5','Корова']];
 const pnm=p=>p.nick||p.name;
 const pav=(p,big)=>`<span class="av${big?' big':''}" style="background:${p.ava!=null&&ANI[p.ava]?ANI[p.ava][1]:'#6b5a3a'}">${p.ava!=null&&ANI[p.ava]?ANI[p.ava][0]:'?'}</span>`;
@@ -2815,17 +2819,17 @@ const BZ={peer:null,conns:{},phase:'idle',q:0,winner:null,blocked:{},title:'',va
 const phonesOK=(()=>{try{return !new URLSearchParams(location.search).get('join')&&window.top===window.self&&'RTCPeerConnection' in window&&typeof Peer!=='undefined'}catch(e){return false}})();
 const pl=pid=>S.sv.players.find(p=>p.pid===pid);
 const joinURL=()=>{const h=new URLSearchParams(location.search).get('ph');return (location.protocol==='file:'?'file://':location.origin)+location.pathname+'?join='+encodeURIComponent(S.sv.room)+(h?'&ph='+encodeURIComponent(h):'')};
-const bzSend=c=>{try{const p=pl(c.pid);const w=BZ.winner&&pl(BZ.winner);c.send({t:'state',stage:S.sv.stage||'lobby',phase:BZ.phase,q:BZ.q,title:BZ.title,winner:w?pnm(w):'',wava:w?w.ava:null,me:c.pid===BZ.winner,blocked:!!BZ.blocked[c.pid],noteam:!!TB.o&&tbTeam(c.pid)<0,pts:TB.o||(mode!=='sv'&&S.teamsPhones)?(tbTeam(c.pid)>=0?(mode==='sv'?svp(tbTeam(c.pid)):S.teams[tbTeam(c.pid)].s):0):(p?p.pts:0),ava:p&&p.ava!=null?p.ava:null,nick:p?pnm(p):'',ready:!!(p&&p.ready),taken:S.sv.players.filter(q=>q.pid!==c.pid&&q.ava!=null).map(q=>q.ava)})}catch(e){}};
-const bzAll=()=>{Object.values(BZ.conns).forEach(bzSend);gScores();if($('#avaScr'))bzAva()};
+const bzSend=c=>{try{const p=pl(c.pid);const w=BZ.winner&&pl(BZ.winner);c.send({t:'state',stage:S.sv.stage||'lobby',phase:BZ.phase,q:BZ.q,title:BZ.title,winner:w?pnm(w):'',wava:w?w.ava:null,me:c.pid===BZ.winner,blocked:!!BZ.blocked[c.pid],noteam:!!TB.o&&tbTeam(c.pid)<0,pts:tbTeam(c.pid)>=0?(mode==='sv'?svp(tbTeam(c.pid)):S.teams[tbTeam(c.pid)].s):0,game:GM.hidden?'Новогодний огонёк':($('#gTitle').textContent||'').split(' · ')[0],gm:(S.gmode||{})[CUR]||'solo',ava:p&&p.ava!=null?p.ava:null,nick:p?pnm(p):'',ready:!!(p&&p.ready),taken:S.sv.players.filter(q=>q.pid!==c.pid&&q.ava!=null).map(q=>q.ava)})}catch(e){}};
+const bzAll=()=>{Object.values(BZ.conns).forEach(bzSend);scR();if($('#avaScr'))bzAva()};
 const bzStart=()=>{if(BZ.peer||!phonesOK)return;BZ.status='Подключаемся к серверу…';bzRender();
  const P=BZ.peer=new Peer(S.sv.room,PCFG());
  P.on('open',()=>{BZ.status='';bzRender()});
- P.on('connection',c=>{c.on('data',d=>bzData(c,d));c.on('close',()=>{if(c.pid&&BZ.conns[c.pid]===c)delete BZ.conns[c.pid];bzRender();gScores()})});
+ P.on('connection',c=>{c.on('data',d=>bzData(c,d));c.on('close',()=>{if(c.pid&&BZ.conns[c.pid]===c)delete BZ.conns[c.pid];bzRender();scR()})});
  P.on('disconnected',()=>{BZ.status='Связь с сервером потеряна, переподключаемся…';bzRender();setTimeout(()=>{try{P.reconnect()}catch(e){}},2000)});
  P.on('error',e=>{if(e.type==='unavailable-id'){BZ.status='Комната ещё занята прошлой сессией, ждём…';bzRender();P.destroy();BZ.peer=null;setTimeout(bzStart,4000)}else if(e.type!=='peer-unavailable'){BZ.status='Ошибка связи: '+e.type;bzRender()}})};
 const bzData=(c,d)=>{if(!d||typeof d!=='object')return;
  if(d.t==='hello'){const pid=String(d.pid||'').slice(0,40),name=String(d.name||'Игрок').trim().slice(0,24)||'Игрок';if(!pid)return;c.pid=pid;
-  let p=pl(pid);if(!p){p={pid,name,pts:0,ava:null,nick:'',ready:false};S.sv.players.push(p)}else p.name=name;BZ.conns[pid]=c;save();syncTeams();bzSend(c);bzRender();gScores();if($('#avaScr'))bzAva();return}
+  let p=pl(pid);if(!p){p={pid,name,pts:0,ava:null,nick:'',ready:false};S.sv.players.push(p)}else p.name=name;BZ.conns[pid]=c;save();syncTeams();bzSend(c);bzRender();scR();if($('#avaScr'))bzAva();return}
  if(d.t==='profile'&&c.pid){const p=pl(c.pid);if(!p)return;const a=+d.a;
   if(Number.isInteger(a)&&a>=0&&a<ANI.length&&!S.sv.players.some(q=>q.pid!==p.pid&&q.ava===a))p.ava=a;
   if(typeof d.nick==='string'){const n=d.nick.trim().slice(0,20);if(n)p.nick=n}
@@ -2849,12 +2853,13 @@ const bzRender=()=>{const els=[$('#bzPanel'),$('#bzPult'),$('#bzPop')].filter(x=
  if(!S.sv.pm&&!S.sv.phonesOn){el.innerHTML=`<h3>Кнопки с телефонов</h3><p class="hint">Телефон превращается в кнопку «Ответить»: кто нажал первым, тот и отвечает. В «Твояке» каждый играет за себя, в остальных играх один телефон на пару или команду.</p><div class="tools"><button class="btn" data-bzon="1">Подключить телефоны</button></div>`;return}
  let qr='';try{const q=qrcode(0,'M');q.addData(joinURL());q.make();qr=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
  el.innerHTML=`<div class="bzgrid"><div class="qrbox">${qr}</div><div><h3>Сканируйте, чтобы играть</h3><p class="hint" style="word-break:break-all">${esc(joinURL())}</p>${BZ.status?`<p class="chint" style="font-size:18px">${esc(BZ.status)}</p>`:''}
- <div class="plist">${S.sv.players.length?S.sv.players.map(p=>`<span class="sc"><i class="dot ${BZ.conns[p.pid]?'on':''}"></i>${pn(p)}<button class="x2" data-bzdel="${esc(p.pid)}" aria-label="Убрать игрока">×</button></span>`).join(''):'<span class="hint">Ждём игроков…</span>'}</div>
- <div class="tools">${S.sv.players.length?(st==='lobby'?'<button class="btn" data-bzstage="avatar">Все в сборе — выбираем аватары</button>':st==='avatar'?'<button class="btn" data-bzstage="avatar">Открыть выбор аватаров</button>':'<button class="btn o s" data-bzstage="avatar">Сменить аватары</button>'):''}${S.sv.players.length?`<button class="btn ${S.teamsPhones?'o s':''}" data-bzteams="1">${S.teamsPhones?'Обновить команды из телефонов':'Сделать команды из телефонов'}</button>`:''}</div><div class="tools svm" style="margin-top:4px"><span class="hint" style="align-self:center">В «Твояке» играем:</span><button class="btn ${S.sv.pm?'':'o'} s" data-svmode="solo">Каждый за себя</button><button class="btn ${S.sv.pm?'o':''} s" data-svmode="team">Командами: телефон на команду</button></div></div></div>`};
+ <div class="plist">${S.teams.length?S.teams.map((t,i)=>{const p=t.pid&&pl(t.pid);return p?`<span class="sc"><i class="dot ${BZ.conns[p.pid]?'on':''}"></i>${pn(p)}<button class="x2" data-bzdel="${esc(p.pid)}" aria-label="Убрать участника">×</button></span>`:`<span class="sc"><i class="dot"></i>${esc(t.n)}<button class="x2" data-tdel="${i}" aria-label="Убрать участника">×</button></span>`}).join(''):'<span class="hint">Ждём игроков…</span>'}</div>
+ <div class="tools"><input id="manName" class="mi" maxlength="24" placeholder="Участник без телефона"><button class="btn o s" data-manadd="1">Добавить</button></div>
+ <div class="tools">${S.sv.players.length?(st==='lobby'?'<button class="btn" data-bzstage="avatar">Все в сборе — выбираем аватары</button>':st==='avatar'?'<button class="btn" data-bzstage="avatar">Открыть выбор аватаров</button>':'<button class="btn o s" data-bzstage="avatar">Сменить аватары</button>'):''}</div></div></div>`};
 const bzAva=()=>{const P=S.sv.players,rd=P.filter(p=>p.ready).length;$('#gTitle').textContent=BZ.avaFrom==='pult'?'Кто есть кто':'Твояк · кто есть кто';
  gb.innerHTML=`<div class="qv" id="avaScr"><div class="qbig" style="font-size:clamp(44px,5vw,80px)">Кто есть кто?</div><p class="qtext" style="font-size:clamp(20px,2vw,30px);font-weight:600">На телефонах выберите зверя и придумайте ник. Один зверь — один игрок.</p>
  <div class="avgrid">${P.map(p=>`<div class="avc ${p.ready?'ok':''}">${pav(p,1)}<b>${esc(pnm(p))}</b><small>${p.ready?'Готов':BZ.conns[p.pid]?'Выбирает…':'Не на связи'}</small></div>`).join('')||'<p class="hint">Пока никого нет.</p>'}</div>
- <div class="tools"><button class="btn" data-bzstage="game">${rd===P.length&&P.length?'Начинаем!':'Начать, не дожидаясь всех'}</button><span class="hint" style="align-self:center">Готовы ${rd} из ${P.length}</span></div></div>`;gScores()};
+ <div class="tools"><button class="btn" data-bzstage="game">${rd===P.length&&P.length?'Начинаем!':'Начать, не дожидаясь всех'}</button><span class="hint" style="align-self:center">Готовы ${rd} из ${P.length}</span></div></div>`;scR()};
 gb.addEventListener('click',e=>{if(mode!=='sv')return;const b=e.target.closest('button');if(!b)return;
  if(b.dataset.bzw){if(!$('#bzBox'))return;bzWin(b.dataset.bzw);return}
  if(b.dataset.bz&&BZ.winner){const p=pl(BZ.winner);if(!p)return;
@@ -2864,13 +2869,15 @@ gb.addEventListener('click',e=>{if(mode!=='sv')return;const b=e.target.closest('
   if(left){BZ.phase='open';startT(30)}else BZ.phase='idle';bzAll();bzBox();if(!left){const x=$('#bzBox');if(x)x.insertAdjacentHTML('afterbegin','<div class="bzst">Больше некому отвечать</div>')}}});
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.bzon){S.sv.phonesOn=true;if(b.closest('#bzPanel'))S.sv.pm=true;S.sv.stage='lobby';save();bzStart();bzRender();gScores();return}
- if(b.dataset.svmode){S.sv.phonesOn=true;S.sv.pm=b.dataset.svmode==='solo';if(!S.sv.pm&&S.sv.players.length&&!S.teamsPhones){S.teamsPhones=true;syncTeams(true)}save();bzAll();bzRender();gScores();return}
+ if(b.dataset.manadd){const inp=b.parentNode.querySelector('.mi');const n=(inp&&inp.value||'').trim().slice(0,24);if(!n)return;S.teams.push({n,s:0});save();drawTeams();bzRender();mode==='sv'?scR():mode?ogBar():0;return}
+ if(b.dataset.tdel){const i=+b.dataset.tdel;S.teams.splice(i,1);if(S.sv.pts)S.sv.pts.splice(i,1);save();drawTeams();bzRender();mode==='sv'?scR():mode?ogBar():0;return}
+ if(b.dataset.bzon){S.sv.phonesOn=true;S.teamsPhones=true;S.sv.stage='lobby';save();bzStart();bzRender();scR();return}
+ if(b.dataset.svmode){S.sv.phonesOn=true;S.sv.pm=b.dataset.svmode==='solo';if(!S.sv.pm&&S.sv.players.length&&!S.teamsPhones){S.teamsPhones=true;syncTeams(true)}save();bzAll();bzRender();scR();return}
  if(b.dataset.bzstage==='avatar'){S.sv.stage='avatar';S.sv.players.forEach(p=>p.ready=false);save();
   if(GM.hidden||mode!=='sv'){BZ.avaFrom='pult';tbHide();mode='sv';GM.hidden=false;document.body.style.overflow='hidden';$('#gHost').hidden=true}const pp=$('#bzPop');if(pp)pp.hidden=true;bzAll();bzAva();return}
  if(b.dataset.bzstage==='game'){S.sv.stage='game';save();bzAll();if(BZ.avaFrom==='pult'){BZ.avaFrom='';closeGame()}else S.sv.k?svBoard():svSetup();return}
  if(b.dataset.bzteams){if(!S.sv.players.length)return;S.teamsPhones=true;syncTeams(true);bzRender();const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top,40);return}
- if(b.dataset.bzdel){const pid=b.dataset.bzdel;S.sv.players=S.sv.players.filter(p=>p.pid!==pid);const c=BZ.conns[pid];if(c){try{c.close()}catch(x){}delete BZ.conns[pid]}if(S.teamsPhones){S.teams=S.teams.filter(t=>t.pid!==pid);if(!S.teams.length)S.teams=[{n:'Команда 1',s:0}];drawTeams()}save();bzRender();gScores();return}
+ if(b.dataset.bzdel){const pid=b.dataset.bzdel;S.sv.players=S.sv.players.filter(p=>p.pid!==pid);const c=BZ.conns[pid];if(c){try{c.close()}catch(x){}delete BZ.conns[pid]}{const ti=S.teams.findIndex(t=>t.pid===pid);if(ti>=0){S.teams.splice(ti,1);if(S.sv.pts)S.sv.pts.splice(ti,1)}drawTeams();if(mode&&mode!=='sv')ogBar()}save();bzRender();scR();return}
 });
 /* ===== QR на главной и кнопка «Телефоны» в играх ===== */
 const qrSvg=u=>{try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return ''}};
@@ -2881,7 +2888,7 @@ if(phonesOK){$('#gPhones').hidden=false;$('#gPhones').onclick=()=>{const p=$('#b
 const syncTeams=force=>{if(!S.teamsPhones&&!force)return;
  if(force){const old=S.teams;S.teams=S.sv.players.map(p=>{const o=old.find(t=>t.pid===p.pid);return {n:pnm(p),s:o?o.s:0,pid:p.pid}})}
  else S.sv.players.forEach(p=>{const t=S.teams.find(t=>t.pid===p.pid);if(t)t.n=pnm(p);else S.teams.push({n:pnm(p),s:0,pid:p.pid})});
- save();drawTeams()};
+ save();drawTeams();if(mode==='sv')scR();else if(mode)ogBar()};
 const TB={o:null};
 const tbTeam=pid=>S.teams.findIndex(t=>t.pid&&t.pid===pid);
 const tbReady=()=>phonesOK&&!!BZ.peer&&S.teams.some(t=>t.pid&&BZ.conns[t.pid]);
@@ -2905,7 +2912,8 @@ if((S.sv.pm||S.sv.phonesOn)&&phonesOK)bzStart();
 
 /* ===== OG: API для модулей игр ===== */
 let mode='',ogEsc=null;
-const ogBar=()=>{$('#gScores').innerHTML=S.teams.map((t,i)=>`<div class="sc">${esc(t.n)}<b>${t.s}</b> <button class="btn o s" data-aw="${i}" data-n="1">+1</button><button class="btn o s" data-aw="${i}" data-n="2">+2</button><button class="btn o s" data-aw="${i}" data-n="3">+3</button></div>`).join('')};
+const gmLab=()=>`<span class="sclab">${((S.gmode||{})[CUR]||'solo')==='team'?'Команды:':'Игроки:'}</span>`;
+const ogBar=()=>{$('#gScores').innerHTML=(S.teams.length?gmLab():'<span class="hint">Подключите телефоны или добавьте участников в «Телефоны и QR»</span>')+S.teams.map((t,i)=>`<div class="sc">${t.pid&&pl(t.pid)?pav(pl(t.pid)):''}${esc(t.n)}<b>${t.s}</b> <button class="btn o s" data-aw="${i}" data-n="1">+1</button><button class="btn o s" data-aw="${i}" data-n="2">+2</button><button class="btn o s" data-aw="${i}" data-n="3">+3</button></div>`).join('')};
 const OG=window.OG={esc,reduce,burst,salute,beep,games:{},
  teams:()=>S.teams,
  award:(i,n,el)=>{if(!S.teams[i])return;S.teams[i].s+=n;bank(n);save();drawTeams();if(mode!=='sv')ogBar();if(el){const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top,40)}},
@@ -2976,10 +2984,10 @@ function deck(cfg){
    ${c.extra?`<div class="cextra">${esc(c.extra)}</div>`:''}
    <div class="tbar"><i id="ctb"></i></div>
    <div id="cHint"></div><div id="cAns"></div>
-   <div class="tools" id="cTeams"><span class="hint" style="align-self:center">Угадала команда:</span>${teamBtns()}</div>
+   <div class="tools" id="cTeams"><span class="hint" style="align-self:center">Кто угадал:</span>${teamBtns()}</div>
    <div class="tools"><button class="btn o" id="cH">Подсказка (очки пополам)</button><button class="btn o" id="cA">Показать ответ</button><button class="btn" id="cN">Следующая</button></div></div>`;
   const ans=()=>{if(shown)return;shown=true;clearInterval(T);b.querySelector('#cAns').innerHTML=`<div class="qans">${esc(c.answer)}</div>${c.note?`<p class="qnote">${esc(c.note)}</p>`:''}`};
-  b.querySelector('#cH').onclick=e=>{if(hinted||!c.hint)return;hinted=true;e.target.disabled=true;b.querySelector('#cHint').innerHTML=`<div class="chint">${esc(c.hint)}</div>`;b.querySelector('#cTeams').innerHTML=`<span class="hint" style="align-self:center">Угадала команда:</span>${teamBtns()}`};
+  b.querySelector('#cH').onclick=e=>{if(hinted||!c.hint)return;hinted=true;e.target.disabled=true;b.querySelector('#cHint').innerHTML=`<div class="chint">${esc(c.hint)}</div>`;b.querySelector('#cTeams').innerHTML=`<span class="hint" style="align-self:center">Кто угадал:</span>${teamBtns()}`};
   if(!c.hint)b.querySelector('#cH').hidden=true;
   b.querySelector('#cA').onclick=ans;
   b.querySelector('#cN').onclick=()=>{st.pos++;keep();card()};
@@ -3691,10 +3699,10 @@ if(room){
  let pid='';try{pid=localStorage.getItem('og27pid')||''}catch(e){}if(!pid){pid='p'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('og27pid',pid)}catch(e){}}
  let name='';try{name=localStorage.getItem('og27name')||''}catch(e){}
  let peer=null,conn=null,state={phase:'idle'},sent=false,lock=null;
- const ask=()=>{el.innerHTML=`<h1>Твояк</h1><p class="pt">Как вас записать в таблицу?</p><input id="nm" maxlength="24" autocomplete="name" placeholder="Ваше имя"><button class="btn" id="go" style="font-size:20px;min-height:56px;padding:12px 34px">Играть</button>`;
+ const ask=()=>{el.innerHTML=`<h1>Огонёк-2027</h1><p class="pt">Как вас записать в таблицу?</p><input id="nm" maxlength="24" autocomplete="name" placeholder="Ваше имя"><button class="btn" id="go" style="font-size:20px;min-height:56px;padding:12px 34px">Играть</button>`;
   const i=el.querySelector('#nm');i.value=name;i.focus();const go=()=>{const v=i.value.trim();if(!v){i.focus();return}name=v.slice(0,24);try{localStorage.setItem('og27name',name)}catch(e){}mode='pad';pad();connect()};
   el.querySelector('#go').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}};
- const pad=()=>{el.innerHTML=`<h1>Твояк</h1><div class="tt" id="tt"></div><button id="bz" aria-label="Ответить">Ждём</button><div class="msg" id="msg">Подключаемся…</div><div class="pt"><span id="me"></span> · очки: <b id="pts">0</b></div><div class="net" id="net"></div>`;
+ const pad=()=>{el.innerHTML=`<h1 id="ttl">Огонёк-2027</h1><div class="tt" id="tt"></div><button id="bz" aria-label="Ответить">Ждём</button><div class="msg" id="msg">Подключаемся…</div><div class="pt"><span id="me"></span> · очки: <b id="pts">0</b></div><div class="net" id="gmh"></div><div class="net" id="net"></div>`;
   const b=el.querySelector('#bz');
   const press=e=>{e.preventDefault();if(state.phase!=='open'||state.blocked||sent||!conn||!conn.open)return;sent=true;try{conn.send({t:'buzz',q:state.q})}catch(x){}try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}b.textContent='…';el.querySelector('#msg').textContent='Нажали! Ждём, кто был первым'};
   b.addEventListener('pointerdown',press);b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')press(e)});
@@ -3721,7 +3729,8 @@ if(room){
   if(mode!=='pad')return;
   const b=el.querySelector('#bz');if(!b)return;const m=el.querySelector('#msg');
   const x=A[state.ava];el.querySelector('#me').innerHTML=(x?`<span class="mini" style="background:${x[1]}">${x[0]}</span>`:'')+esc(state.nick||name);
-  el.querySelector('#tt').textContent=state.title||'';el.querySelector('#pts').textContent=state.pts||0;b.className='';
+  el.querySelector('#ttl').textContent=state.game||'Огонёк-2027';el.querySelector('#gmh').textContent=state.gm==='team'?'Один телефон на пару: жмите за свою команду':'Играете за себя';
+  el.querySelector('#tt').textContent=state.title&&state.title!==state.game?state.title:'';el.querySelector('#pts').textContent=state.pts||0;b.className='';
   if(state.noteam&&state.phase!=='idle'){b.textContent='Стоп';m.textContent='Телефон не в команде: попросите ведущего обновить команды'}
   else if(state.phase==='open'&&!state.blocked){b.className=sent?'':'open';b.textContent=sent?'…':'Ответить!';m.textContent=sent?'Нажали! Ждём, кто был первым':'Знаете ответ? Жмите!'}
   else if(state.phase==='locked'&&state.me){b.className='me';b.textContent='Вы!';m.textContent='Вы первый! Отвечайте вслух';try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}
