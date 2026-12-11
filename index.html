@@ -66,6 +66,10 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
 .cd b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}
 .cd small{font-size:13px;color:var(--mute)}
 .hbtns{display:flex;flex-wrap:wrap;gap:12px}
+.heroqr{display:flex;gap:16px;align-items:center;margin-top:22px;background:rgba(63,5,11,.8);border:1px solid var(--line);border-radius:16px;padding:12px 16px 12px 12px;max-width:460px}
+.heroqr[hidden]{display:none}.heroqr .q{width:124px;flex:none;background:#fff;border-radius:10px;padding:6px}.heroqr .q svg{display:block;width:100%;height:auto}
+.heroqr b{display:block;font-size:18px;margin-bottom:4px}.heroqr p{margin:0;color:var(--mute);font-size:15px;line-height:1.4}
+@media(max-width:760px){.heroqr{display:none!important}}
 #bulbs circle{animation:tw 1.6s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.35}to{opacity:1}}
 #star{transform-origin:900px 96px;animation:spin 6s ease-in-out infinite alternate}
@@ -78,6 +82,7 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
       <p class="when">Вечер игр, поздравлений и сюрпризов. 31 декабря, начинаем в 19:00</p>
       <div class="cd" id="cd"><div><b id="cdD">00</b><small>дней</small></div><div><b id="cdH">00</b><small>часов</small></div><div><b id="cdM">00</b><small>минут</small></div><div><b id="cdS">00</b><small>секунд</small></div></div>
       <div class="hbtns"><a class="btn" href="#program" style="text-decoration:none;display:inline-flex;align-items:center">Смотреть программу</a><button class="btn o" id="fs">На весь экран</button><button class="btn o" id="salute">Салют!</button></div>
+      <div class="heroqr" id="heroQR" hidden></div>
   </div><svg class="scene" viewBox="600 40 600 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     <defs>
       <clipPath id="rt"><rect x="900" y="0" width="300" height="640"/></clipPath>
@@ -271,6 +276,9 @@ input[type=file]{font:15px Manrope,sans-serif;color:var(--ink);margin-top:10px;m
 .tteam{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tteam span{font-weight:800;margin-right:4px}
 .bzp{margin-top:22px;background:var(--bg3);border:1px solid var(--line);border-radius:18px;padding:18px}
+.bzp[hidden]{display:none}
+#bzPop{margin:0 0 12px}
+#bzPop .svm{display:none}
 .bzp h3{margin:0 0 6px;font:400 30px Lobster,Georgia,serif;color:var(--gold)}
 .bzgrid{display:grid;grid-template-columns:minmax(160px,260px) minmax(0,1fr);gap:22px;align-items:start}
 .qrbox{background:#fff;border-radius:14px;padding:8px}.qrbox svg{display:block;width:100%;height:auto}
@@ -299,7 +307,8 @@ input[type=file]{font:15px Manrope,sans-serif;color:var(--ink);margin-top:10px;m
 @media(max-width:700px){.board{grid-template-columns:minmax(0,1.4fr) repeat(5,minmax(0,1fr))}.th{font-size:12px;padding:4px 6px}.cell{font-size:18px}}
 </style>
 <section class="game" id="game" hidden aria-label="Твояк">
-  <div class="gtop"><h2 id="gTitle">Твояк</h2><span class="sc" id="gHost"></span><button class="btn o s" id="gBack">На главную</button></div>
+  <div class="gtop"><h2 id="gTitle">Твояк</h2><span class="sc" id="gHost"></span><button class="btn o s" id="gPhones" hidden>Телефоны и QR</button><button class="btn o s" id="gBack">На главную</button></div>
+  <div id="bzPop" class="bzp" hidden></div>
   <div class="gbody" id="gBody"></div>
   <div class="scores" id="gScores"></div>
 </section>
@@ -2759,7 +2768,7 @@ const startT=sec=>{stopT();let left=sec;const b=$('#tb');if(!b)return;b.style.tr
  qT=setInterval(()=>{left--;const e=$('#tb');if(!e){stopT();return}e.style.width=(left/sec*100)+'%';if(left<=0){stopT();beep()}},1000)};
 const gScores=()=>{$('#gScores').innerHTML=S.sv.pm&&S.sv.players.length?S.sv.players.slice().sort((a,b)=>b.pts-a.pts).map(p=>`<div class="sc"><i class="dot ${BZ.conns[p.pid]?'on':''}"></i>${pn(p)}<b>${p.pts}</b></div>`).join(''):S.teams.map((t,i)=>`<div class="sc">${t.pid&&pl(t.pid)?pav(pl(t.pid)):''}${esc(t.n)}<b>${svp(i)}</b></div>`).join('');$('#gHost').textContent=S.sv.host?'Ведущий: '+S.sv.host:'Ведущий не выбран'};
 const openGame=()=>{mode='sv';tbHide();$('#gHost').hidden=false;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}GM.hidden=false;document.body.style.overflow='hidden';S.sv.k?svBoard():svSetup()};
-const closeGame=()=>{stopT();mode='';tbHide();GM.hidden=true;document.body.style.overflow=''};
+const closeGame=()=>{stopT();mode='';tbHide();const pp=$('#bzPop');if(pp)pp.hidden=true;GM.hidden=true;document.body.style.overflow=''};
 $('#gBack').onclick=closeGame;
 const svSetup=()=>{stopT();$('#gTitle').textContent='Твояк';
  gb.innerHTML=`<p class="lead" style="margin:0 0 16px">Выберите игру: в каждой 10 тем по 5 вопросов. Играют команды с пульта ведущего или каждый сам за себя с телефона. Верный ответ даёт очки игры, а в банк падает по огоньку за каждые 100 очков. Неверный ответ отнимает очки, но не огоньки.</p>
@@ -2835,13 +2844,13 @@ const bzBox=cat=>{const b=$('#bzBox');if(!b)return;const w=BZ.winner&&pl(BZ.winn
  if(BZ.phase==='locked'&&w){b.innerHTML=`<div class="bzst">Отвечает: ${pav(w,1)}<b>${esc(pnm(w))}</b></div><div class="tools"><button class="btn" data-bz="ok">Верно +${BZ.val}</button><button class="btn o" data-bz="no">Неверно −${BZ.val}</button></div>`;return}
  const t=BZ.phase==='wait'?'Кнопки откроются через секунду…':BZ.phase==='open'?'Жмите «Ответить» на телефонах!':'Вопрос закрыт';
  b.innerHTML=`<div class="bzst ${BZ.phase==='open'?'go':''}">${t}</div>${S.sv.players.length?`<div class="tools"><span class="hint" style="align-self:center">${BZ.phase==='idle'?'Кто ответил?':'Назначить вручную:'}</span>${bzNames()}</div>`:''}${S.sv.players.length?'':'<p class="hint">Пока никто не подключился. QR-код на экране выбора игры.</p>'}`};
-const bzRender=()=>{const els=[$('#bzPanel'),$('#bzPult')].filter(Boolean);if(!els.length)return;const el={set innerHTML(h){els.forEach(x=>x.innerHTML=h)}};
+const bzRender=()=>{const els=[$('#bzPanel'),$('#bzPult'),$('#bzPop')].filter(x=>x&&!x.hidden);if(!els.length)return;const el={set innerHTML(h){els.forEach(x=>x.innerHTML=h)}};
  const st=S.sv.stage||'lobby';if(!phonesOK){el.innerHTML=`<h3>Кнопки с телефонов</h3><p class="hint">Работают в версии игры на своём сайте (GitHub Pages). Здесь играем командами с пульта.</p>`;return}
  if(!S.sv.pm&&!S.sv.phonesOn){el.innerHTML=`<h3>Кнопки с телефонов</h3><p class="hint">Телефон превращается в кнопку «Ответить»: кто нажал первым, тот и отвечает. В «Твояке» каждый играет за себя, в остальных играх один телефон на пару или команду.</p><div class="tools"><button class="btn" data-bzon="1">Подключить телефоны</button></div>`;return}
  let qr='';try{const q=qrcode(0,'M');q.addData(joinURL());q.make();qr=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
  el.innerHTML=`<div class="bzgrid"><div class="qrbox">${qr}</div><div><h3>Сканируйте, чтобы играть</h3><p class="hint" style="word-break:break-all">${esc(joinURL())}</p>${BZ.status?`<p class="chint" style="font-size:18px">${esc(BZ.status)}</p>`:''}
  <div class="plist">${S.sv.players.length?S.sv.players.map(p=>`<span class="sc"><i class="dot ${BZ.conns[p.pid]?'on':''}"></i>${pn(p)}<button class="x2" data-bzdel="${esc(p.pid)}" aria-label="Убрать игрока">×</button></span>`).join(''):'<span class="hint">Ждём игроков…</span>'}</div>
- <div class="tools">${S.sv.players.length?(st==='lobby'?'<button class="btn" data-bzstage="avatar">Все в сборе — выбираем аватары</button>':st==='avatar'?'<button class="btn" data-bzstage="avatar">Открыть выбор аватаров</button>':'<button class="btn o s" data-bzstage="avatar">Сменить аватары</button>'):''}${S.sv.players.length?`<button class="btn ${S.teamsPhones?'o s':''}" data-bzteams="1">${S.teamsPhones?'Обновить команды из телефонов':'Сделать команды из телефонов'}</button>`:''}</div><div class="tools" style="margin-top:4px"><span class="hint" style="align-self:center">В «Твояке» играем:</span><button class="btn ${S.sv.pm?'':'o'} s" data-svmode="solo">Каждый за себя</button><button class="btn ${S.sv.pm?'o':''} s" data-svmode="team">Командами: телефон на команду</button></div></div></div>`};
+ <div class="tools">${S.sv.players.length?(st==='lobby'?'<button class="btn" data-bzstage="avatar">Все в сборе — выбираем аватары</button>':st==='avatar'?'<button class="btn" data-bzstage="avatar">Открыть выбор аватаров</button>':'<button class="btn o s" data-bzstage="avatar">Сменить аватары</button>'):''}${S.sv.players.length?`<button class="btn ${S.teamsPhones?'o s':''}" data-bzteams="1">${S.teamsPhones?'Обновить команды из телефонов':'Сделать команды из телефонов'}</button>`:''}</div><div class="tools svm" style="margin-top:4px"><span class="hint" style="align-self:center">В «Твояке» играем:</span><button class="btn ${S.sv.pm?'':'o'} s" data-svmode="solo">Каждый за себя</button><button class="btn ${S.sv.pm?'o':''} s" data-svmode="team">Командами: телефон на команду</button></div></div></div>`};
 const bzAva=()=>{const P=S.sv.players,rd=P.filter(p=>p.ready).length;$('#gTitle').textContent=BZ.avaFrom==='pult'?'Кто есть кто':'Твояк · кто есть кто';
  gb.innerHTML=`<div class="qv" id="avaScr"><div class="qbig" style="font-size:clamp(44px,5vw,80px)">Кто есть кто?</div><p class="qtext" style="font-size:clamp(20px,2vw,30px);font-weight:600">На телефонах выберите зверя и придумайте ник. Один зверь — один игрок.</p>
  <div class="avgrid">${P.map(p=>`<div class="avc ${p.ready?'ok':''}">${pav(p,1)}<b>${esc(pnm(p))}</b><small>${p.ready?'Готов':BZ.conns[p.pid]?'Выбирает…':'Не на связи'}</small></div>`).join('')||'<p class="hint">Пока никого нет.</p>'}</div>
@@ -2858,11 +2867,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.bzon){S.sv.phonesOn=true;if(b.closest('#bzPanel'))S.sv.pm=true;S.sv.stage='lobby';save();bzStart();bzRender();gScores();return}
  if(b.dataset.svmode){S.sv.phonesOn=true;S.sv.pm=b.dataset.svmode==='solo';if(!S.sv.pm&&S.sv.players.length&&!S.teamsPhones){S.teamsPhones=true;syncTeams(true)}save();bzAll();bzRender();gScores();return}
  if(b.dataset.bzstage==='avatar'){S.sv.stage='avatar';S.sv.players.forEach(p=>p.ready=false);save();
-  if(GM.hidden){BZ.avaFrom='pult';mode='sv';GM.hidden=false;document.body.style.overflow='hidden';$('#gHost').hidden=true;tbHide()}bzAll();bzAva();return}
+  if(GM.hidden||mode!=='sv'){BZ.avaFrom='pult';tbHide();mode='sv';GM.hidden=false;document.body.style.overflow='hidden';$('#gHost').hidden=true}const pp=$('#bzPop');if(pp)pp.hidden=true;bzAll();bzAva();return}
  if(b.dataset.bzstage==='game'){S.sv.stage='game';save();bzAll();if(BZ.avaFrom==='pult'){BZ.avaFrom='';closeGame()}else S.sv.k?svBoard():svSetup();return}
  if(b.dataset.bzteams){if(!S.sv.players.length)return;S.teamsPhones=true;syncTeams(true);bzRender();const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top,40);return}
  if(b.dataset.bzdel){const pid=b.dataset.bzdel;S.sv.players=S.sv.players.filter(p=>p.pid!==pid);const c=BZ.conns[pid];if(c){try{c.close()}catch(x){}delete BZ.conns[pid]}if(S.teamsPhones){S.teams=S.teams.filter(t=>t.pid!==pid);if(!S.teams.length)S.teams=[{n:'Команда 1',s:0}];drawTeams()}save();bzRender();gScores();return}
 });
+/* ===== QR на главной и кнопка «Телефоны» в играх ===== */
+const qrSvg=u=>{try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){return ''}};
+if(phonesOK&&typeof qrcode!=='undefined'&&/^https?:/.test(location.protocol)){const u=location.origin+location.pathname,h=$('#heroQR');
+ h.innerHTML=`<div class="q">${qrSvg(u)}</div><div><b>Откройте огонёк на телефоне</b><p>Наведите камеру: программа, печеньки с предсказаниями и всё остальное будет у каждого под рукой.</p></div>`;h.hidden=false}
+if(phonesOK){$('#gPhones').hidden=false;$('#gPhones').onclick=()=>{const p=$('#bzPop');p.hidden=!p.hidden;if(!p.hidden)bzRender()}}
 /* ===== Команды с телефонов в остальных играх ===== */
 const syncTeams=force=>{if(!S.teamsPhones&&!force)return;
  if(force){const old=S.teams;S.teams=S.sv.players.map(p=>{const o=old.find(t=>t.pid===p.pid);return {n:pnm(p),s:o?o.s:0,pid:p.pid}})}
