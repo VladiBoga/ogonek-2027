@@ -2829,7 +2829,7 @@ const bzStart=()=>{if(BZ.peer||!phonesOK)return;BZ.status='Подключаем�
  P.on('error',e=>{if(e.type==='unavailable-id'){BZ.status='Комната ещё занята прошлой сессией, ждём…';bzRender();P.destroy();BZ.peer=null;setTimeout(bzStart,4000)}else if(e.type!=='peer-unavailable'){BZ.status='Ошибка связи: '+e.type;bzRender()}})};
 const bzData=(c,d)=>{if(!d||typeof d!=='object')return;
  if(d.t==='hello'){const pid=String(d.pid||'').slice(0,40),name=String(d.name||'Игрок').trim().slice(0,24)||'Игрок';if(!pid)return;c.pid=pid;
-  let p=pl(pid);if(!p){p={pid,name,pts:0,ava:null,nick:'',ready:false};S.sv.players.push(p)}else p.name=name;BZ.conns[pid]=c;save();syncTeams();bzSend(c);bzRender();scR();if($('#avaScr'))bzAva();return}
+  let p=pl(pid);if(!p){p={pid,name,pts:0,ava:null,nick:'',ready:false};S.sv.players.push(p)}else p.name=name;BZ.conns[pid]=c;save();syncTeams();bzSend(c);if(TB.o&&!TB.o.armed)setTimeout(tbNew,300);bzRender();scR();if($('#avaScr'))bzAva();return}
  if(d.t==='profile'&&c.pid){const p=pl(c.pid);if(!p)return;const a=+d.a;
   if(Number.isInteger(a)&&a>=0&&a<ANI.length&&!S.sv.players.some(q=>q.pid!==p.pid&&q.ava===a))p.ava=a;
   if(typeof d.nick==='string'){const n=d.nick.trim().slice(0,20);if(n)p.nick=n}
@@ -2898,7 +2898,7 @@ const ping=()=>{try{if(actx){const o=actx.createOscillator(),g=actx.createGain()
 const tbDraw=()=>{if(!TB.o)return;const x=tbEl();x.hidden=false;const w=BZ.winner&&pl(BZ.winner),i=w?tbTeam(w.pid):-1;
  if(BZ.phase==='locked'&&w){x.innerHTML=`<div class="bzst">Отвечает: ${pav(w,1)}<b>${esc(i>=0?S.teams[i].n:pnm(w))}</b></div><div class="tools">${TB.o.onCorrect?'<button class="btn" data-tb="ok">Верно</button>':'<button class="btn" data-tb="1">Верно +1</button><button class="btn" data-tb="2">+2</button><button class="btn" data-tb="3">+3</button>'}<button class="btn o" data-tb="no">Неверно, кнопки снова открыты</button></div>`;return}
  x.innerHTML=`<div class="bzst ${BZ.phase==='open'?'go':''}">${BZ.phase==='wait'?'Кнопки откроются через секунду…':BZ.phase==='open'?'Жмите кнопки на телефонах!':'Кнопки закрыты'}</div>${BZ.phase==='idle'?'<div class="tools"><button class="btn o s" data-tb="re">Открыть кнопки снова</button></div>':''}`};
-const tbNew=()=>{if(!TB.o||!tbReady())return;BZ.q++;BZ.blocked={};BZ.winner=null;BZ.title=TB.o.title||'';clearTimeout(BZ.armT);BZ.phase='wait';bzAll();tbDraw();
+const tbNew=()=>{if(!TB.o||!tbReady())return;TB.o.armed=true;BZ.q++;BZ.blocked={};BZ.winner=null;BZ.title=TB.o.title||'';clearTimeout(BZ.armT);BZ.phase='wait';bzAll();tbDraw();
  BZ.armT=setTimeout(()=>{if(BZ.phase==='wait'&&TB.o){BZ.phase='open';bzAll();tbDraw()}},1200)};
 const tbWin=pid=>{BZ.phase='locked';BZ.winner=pid;clearTimeout(BZ.armT);bzAll();tbDraw();ping();try{TB.o.onBuzz&&TB.o.onBuzz(tbTeam(pid))}catch(e){}const x=$('#tbBar');if(x){const r=x.getBoundingClientRect();burst(r.left+140,r.top+24,50)}};
 GM.addEventListener('click',e=>{const b=e.target.closest('button[data-tb]');if(!b||!TB.o)return;const k=b.dataset.tb;
@@ -2922,7 +2922,7 @@ const OG=window.OG={esc,reduce,burst,salute,beep,games:{},
  register:(id,o)=>{OG.games[id]=o},
  store:(k,v)=>{S.mods=S.mods||{};if(v!==undefined){S.mods[k]=v;save()}return S.mods[k]},
  show:(title,o={})=>{mode='mod';ogEsc=o.onEsc||null;stopT();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
-  GM.hidden=false;document.body.style.overflow='hidden';$('#gTitle').textContent=title;$('#gHost').hidden=true;gb.innerHTML='';gb.scrollTop=0;GM.scrollTop=0;ogBar();tbHide();if(o.buzz){TB.o={title,onCorrect:o.onCorrect,onBuzz:o.onBuzz};tbNew()}return gb},
+  GM.hidden=false;document.body.style.overflow='hidden';$('#gTitle').textContent=title;$('#gHost').hidden=true;gb.innerHTML='';gb.scrollTop=0;GM.scrollTop=0;ogBar();tbHide();if(S.sv.stage==='avatar'){S.sv.stage='game';save();bzAll()}if(o.buzz){TB.o={title,onCorrect:o.onCorrect,onBuzz:o.onBuzz};tbNew()}return gb},
  buzzNew:()=>tbNew(),
  close:()=>closeGame()};
 $('#gScores').addEventListener('click',e=>{const b=e.target.closest('button[data-aw]');if(b)OG.award(+b.dataset.aw,+b.dataset.n,b)});
@@ -3702,12 +3702,13 @@ if(room){
  const ask=()=>{el.innerHTML=`<h1>Огонёк-2027</h1><p class="pt">Как вас записать в таблицу?</p><input id="nm" maxlength="24" autocomplete="name" placeholder="Ваше имя"><button class="btn" id="go" style="font-size:20px;min-height:56px;padding:12px 34px">Играть</button>`;
   const i=el.querySelector('#nm');i.value=name;i.focus();const go=()=>{const v=i.value.trim();if(!v){i.focus();return}name=v.slice(0,24);try{localStorage.setItem('og27name',name)}catch(e){}mode='pad';pad();connect()};
   el.querySelector('#go').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}};
- const pad=()=>{el.innerHTML=`<h1 id="ttl">Огонёк-2027</h1><div class="tt" id="tt"></div><button id="bz" aria-label="Ответить">Ждём</button><div class="msg" id="msg">Подключаемся…</div><div class="pt"><span id="me"></span> · очки: <b id="pts">0</b></div><div class="net" id="gmh"></div><div class="net" id="net"></div>`;
+ const pad=()=>{el.innerHTML=`<h1 id="ttl">Огонёк-2027</h1><div class="tt" id="tt"></div><button id="bz" aria-label="Ответить">Ждём</button><div class="msg" id="msg">Подключаемся…</div><div class="pt"><span id="me"></span> · очки: <b id="pts">0</b></div><div class="net" id="gmh"></div><button class="btn o s" id="chg" style="min-height:40px">Выбрать зверя и ник</button><div class="net" id="net"></div>`;
+  el.querySelector('#chg').onclick=()=>{pickReq=true;render()};
   const b=el.querySelector('#bz');
   const press=e=>{e.preventDefault();if(state.phase!=='open'||state.blocked||sent||!conn||!conn.open)return;sent=true;try{conn.send({t:'buzz',q:state.q})}catch(x){}try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}b.textContent='…';el.querySelector('#msg').textContent='Нажали! Ждём, кто был первым'};
   b.addEventListener('pointerdown',press);b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')press(e)});
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}};
- const A=window.OG_ANIMALS||[];let mode='',sel=null;
+ const A=window.OG_ANIMALS||[];let mode='',sel=null,pickReq=false;
  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const send=o=>{try{conn&&conn.open&&conn.send(o)}catch(e){}};
  const pick=()=>{mode='pick';sel=state.ava!=null?state.ava:sel;
@@ -3715,7 +3716,8 @@ if(room){
   <input id="nk" maxlength="20" placeholder="Ваш ник"><button class="btn" id="ok" style="font-size:20px;min-height:56px;padding:12px 34px">Готово</button><div class="net" id="net"></div>`;
   const nk=el.querySelector('#nk');nk.value=state.nick||name;
   el.querySelector('#ag').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||b.classList.contains('tk'))return;sel=+b.dataset.a;send({t:'profile',a:sel,nick:nk.value,ready:false});mark()};
-  el.querySelector('#ok').onclick=()=>{if(sel==null){el.querySelector('#net').textContent='Сначала выберите зверя';return}send({t:'profile',a:sel,nick:nk.value||name,ready:true});el.querySelector('#net').textContent='Отправляем…'};
+  el.querySelector('#ok').onclick=()=>{if(sel==null){el.querySelector('#net').textContent='Сначала выберите зверя';return}pickReq=false;send({t:'profile',a:sel,nick:nk.value||name,ready:true});el.querySelector('#net').textContent='Отправляем…'};
+  if(state.stage!=='avatar'){const bk=document.createElement('button');bk.className='btn o s';bk.textContent='Назад';bk.onclick=()=>{pickReq=false;render()};el.appendChild(bk)}
   mark()};
  const mark=()=>{const g=el.querySelector('#ag');if(!g)return;const tk=state.taken||[];if(sel!=null&&tk.includes(sel)&&state.ava!==sel)sel=null;
   g.querySelectorAll('button').forEach(b=>{const i=+b.dataset.a;b.classList.toggle('tk',tk.includes(i));b.classList.toggle('sel',i===sel)})};
@@ -3723,11 +3725,12 @@ if(room){
   el.innerHTML=`<h1>Готово!</h1><div class="bigav" style="background:${x[1]}">${x[0]}</div><div class="msg">${esc(state.nick||name)}</div><p class="pt">Ждём остальных игроков…</p><button class="btn o" id="ch">Изменить</button><div class="net" id="net"></div>`;
   el.querySelector('#ch').onclick=()=>{send({t:'profile',a:state.ava,nick:state.nick,ready:false})}};
  const render=()=>{
-  const want=state.stage==='avatar'?(state.ready?'wait':'pick'):(state.stage==='game'&&state.ava==null?'pick':'pad');
+  const want=state.stage==='avatar'?(state.ready?'wait':'pick'):(pickReq?'pick':'pad');
   if(want!==mode){if(want==='pick')pick();else if(want==='wait')waitAva();else{mode='pad';pad()}}
   else if(mode==='pick'){mark();return}
   if(mode!=='pad')return;
   const b=el.querySelector('#bz');if(!b)return;const m=el.querySelector('#msg');
+  const cg=el.querySelector('#chg');if(cg)cg.textContent=state.ava!=null?'Сменить зверя и ник':'Выбрать зверя и ник';
   const x=A[state.ava];el.querySelector('#me').innerHTML=(x?`<span class="mini" style="background:${x[1]}">${x[0]}</span>`:'')+esc(state.nick||name);
   el.querySelector('#ttl').textContent=state.game||'Огонёк-2027';el.querySelector('#gmh').textContent=state.gm==='team'?'Один телефон на пару: жмите за свою команду':'Играете за себя';
   el.querySelector('#tt').textContent=state.title&&state.title!==state.game?state.title:'';el.querySelector('#pts').textContent=state.pts||0;b.className='';
