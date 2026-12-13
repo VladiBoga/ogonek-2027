@@ -51,6 +51,48 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
   <nav><a href="#program">Программа</a><a href="#pult">Пульт ведущего</a><a href="#videos">Поздравления</a><a href="#gifts">Сундук</a><a href="#cookies">Печеньки</a></nav>
   <div class="bank" id="bankBox" title="Общий банк огоньков компании"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ffcf4a"/><path d="M12 4c2 4 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#b3121f"/></svg><span id="bank">0</span>&nbsp;огоньков</div>
 </header>
+<style id="gl-css">
+/* гирлянды по краям + режимы ёлки */
+#glDefs{position:absolute;width:0;height:0;overflow:hidden}
+.gl{position:fixed;z-index:35;pointer-events:none;overflow:hidden}
+.gl svg{display:block;width:100%;height:100%;overflow:visible}
+#glL{left:0;top:var(--hh,56px);bottom:0;width:72px}
+#glR{right:0;top:var(--hh,56px);bottom:0;width:72px}
+#glT{left:0;right:0;top:var(--hh,56px);height:72px}
+.gl .wa{fill:none;stroke:#a77a2e;stroke-width:1.25;opacity:.8;transition:stroke .5s}
+.gl .wb{fill:none;stroke:#cfa24f;stroke-width:1.25;opacity:.85;transition:stroke .5s}
+.gl-on .wa{stroke:#b8893a}.gl-on .wb{stroke:#e0b25c}
+.gl .sil{color:#c9a554;opacity:.62;transition:color .5s var(--d,0s),opacity .5s var(--d,0s)}
+.gl-on .sil{color:#f6d27a;opacity:1}
+.gl .hl{opacity:0;transition:opacity .55s var(--d,0s)}
+.gl .bl{opacity:0;transition:opacity .4s var(--d,0s)}
+.gl-on .hl,.gl-on .bl{opacity:1}
+.gl-on .tw{animation:gltw 1.8s ease-in-out infinite alternate}
+.gl-on .tw1{animation-duration:1.35s;animation-delay:1.3s}.gl-on .tw2{animation-duration:2.1s;animation-delay:1.6s}.gl-on .tw3{animation-duration:1.6s;animation-delay:1.9s}.gl-on .tw0{animation-delay:1.4s}
+@keyframes gltw{from{opacity:.75}to{opacity:1}}
+.gl-inst *{transition:none!important;--d:0s!important}
+/* ёлка */
+#treeGlow{opacity:.22;transition:opacity 1.6s ease .5s}
+#star{fill:#d6c071;stroke:#e6d9a4;stroke-width:1.2;transition:fill .5s ease 1.05s,stroke .5s ease 1.05s}
+#starHalo{opacity:0;transition:opacity .7s ease 1.05s}
+.tr-on #treeGlow{opacity:1}
+.tr-on #star{fill:#ffcf4a;stroke:#fff3b8;stroke-width:2}
+.tr-on #starHalo{opacity:1}
+#starW{transform-origin:900px 96px}
+.tr-on #starW{animation:starpulse .9s ease-out 1.05s 1}
+@keyframes starpulse{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+#bulbs .bb,#bulbs .bh{opacity:.35;transition:opacity .35s ease var(--td,0s)}
+#bulbs .bh{opacity:0}
+.tr-on #bulbs .bb{opacity:1}.tr-on #bulbs .bh{opacity:.3}
+.tr-on #bulbs .tg{animation:trtw 1.6s ease-in-out infinite alternate}
+#bulbs .tg1{animation-duration:1.2s!important;animation-delay:1.2s!important}#bulbs .tg2{animation-duration:1.9s!important;animation-delay:1.5s!important}#bulbs .tg0{animation-delay:1.35s!important}
+@keyframes trtw{from{opacity:.72}to{opacity:1}}
+.tr-inst *,.tr-inst{transition:none!important;animation-delay:0s!important}
+.hbtns .btn[aria-pressed=true]{background:var(--gold);color:#3a0508;box-shadow:0 0 18px rgba(255,210,122,.55)}
+.hbtns .btn[aria-pressed=false]{background:transparent;color:var(--gold)}
+@media(max-width:699px){#glL,#glR{width:34px}#glT{height:48px}}
+@media (prefers-reduced-motion:reduce){.gl *,#treeGlow,#star,#starHalo,#bulbs *{transition:none!important;animation:none!important}.tr-on #starW{animation:none!important}}
+</style>
 
 <style>
 .hero{position:relative;overflow:hidden;background:linear-gradient(#3f050b,#7a0a12 75%);padding-bottom:0}
@@ -70,7 +112,6 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
 .heroqr[hidden]{display:none}.heroqr .q{width:124px;flex:none;background:#fff;border-radius:10px;padding:6px}.heroqr .q svg{display:block;width:100%;height:auto}
 .heroqr b{display:block;font-size:18px;margin-bottom:4px}.heroqr p{margin:0;color:var(--mute);font-size:15px;line-height:1.4}
 @media(max-width:760px){.heroqr{display:none!important}}
-#bulbs circle{animation:tw 1.6s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.35}to{opacity:1}}
 #star{transform-origin:900px 96px;animation:spin 6s ease-in-out infinite alternate}
 @keyframes spin{to{transform:rotate(14deg) scale(1.08)}}
@@ -82,12 +123,14 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
 @keyframes lj-b{0%{transform:translate(0,0) rotate(2deg);animation-timing-function:ease-in-out}45%,54%{transform:translate(0,0) rotate(6deg);animation-timing-function:cubic-bezier(.55,0,.95,.6)}62%{transform:translate(0,3.5px) rotate(-15deg)}66%{transform:translate(0,3px) rotate(-14deg)}70%{transform:translate(0,3px) rotate(-14deg);animation-timing-function:ease-out}85%{transform:translate(0,1px) rotate(-5deg)}100%{transform:translate(0,0) rotate(2deg)}}
 .lj-a{transform:rotate(-2deg);transform-origin:0 0;animation:lj-a 1.4s infinite}
 @keyframes lj-a{0%{transform:rotate(45deg);animation-timing-function:ease-in-out}45%{transform:rotate(98deg)}54%{transform:rotate(103deg);animation-timing-function:cubic-bezier(.55,0,.95,.6)}62%{transform:rotate(-2deg)}66%{transform:rotate(1deg)}70%{transform:rotate(-2deg);animation-timing-function:ease-out}100%{transform:rotate(45deg)}}
-.lj-x{transform:rotate(9deg);transform-origin:0 0;animation:lj-x 1.4s infinite}
-@keyframes lj-x{0%{transform:rotate(25deg);animation-timing-function:ease-in-out}45%{transform:rotate(28deg)}54%{transform:rotate(32deg);animation-timing-function:cubic-bezier(.55,0,.95,.6)}62%{transform:rotate(9deg)}66%{transform:rotate(11deg)}70%{transform:rotate(9deg);animation-timing-function:ease-out}100%{transform:rotate(25deg)}}
+.lj-x{transform:rotate(17deg);transform-origin:0 0;animation:lj-x 1.4s infinite}
+@keyframes lj-x{0%{transform:rotate(25deg);animation-timing-function:ease-in-out}45%{transform:rotate(28deg)}54%{transform:rotate(32deg);animation-timing-function:cubic-bezier(.55,0,.95,.6)}62%{transform:rotate(17deg)}66%{transform:rotate(19deg)}70%{transform:rotate(17deg);animation-timing-function:ease-out}100%{transform:rotate(25deg)}}
 .lj-c{transform-origin:0 0;opacity:0;animation:lj-c 1.4s infinite}
 @keyframes lj-c{0%{opacity:1;transform:translate(0,0) rotate(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}16%{opacity:1;transform:translate(calc(var(--dx)*.55),var(--up)) rotate(calc(var(--r)*.5));animation-timing-function:cubic-bezier(.5,0,.9,.6)}36%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}46%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
 .lj-s{transform-origin:0 0;opacity:0;animation:lj-s 1.4s ease-in infinite}
 @keyframes lj-s{0%{opacity:0;transform:translate(0,0)}6%{opacity:.95;transform:translate(0,0)}45%{opacity:.9}60%,100%{opacity:0;transform:translate(var(--sx),34px)}}
+.lj-h{transform:rotate(-90deg);transform-origin:0 0;animation:lj-h 1.4s infinite}
+@keyframes lj-h{0%,54%{transform:rotate(0)}62%,70%{transform:rotate(-90deg)}78%,100%{transform:rotate(0)}}
 .lj-tree,.lj-c,.lj-s{animation-delay:-.532s}
 @media(max-width:760px){.hin{grid-template-columns:1fr}.scene{max-height:360px}.htext{padding:30px 0 0}}
 </style>
@@ -96,11 +139,13 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
       <h1>Новогодний огонёк <span>2027</span></h1>
       <p class="when">Вечер игр, поздравлений и сюрпризов. 31 декабря, начинаем в 19:00</p>
       <div class="cd" id="cd"><div><b id="cdD">00</b><small>дней</small></div><div><b id="cdH">00</b><small>часов</small></div><div><b id="cdM">00</b><small>минут</small></div><div><b id="cdS">00</b><small>секунд</small></div></div>
-      <div class="hbtns"><a class="btn" href="#program" style="text-decoration:none;display:inline-flex;align-items:center">Смотреть программу</a><button class="btn o" id="fs">На весь экран</button><button class="btn o" id="salute">Салют!</button></div>
+      <div class="hbtns"><a class="btn" href="#program" style="text-decoration:none;display:inline-flex;align-items:center">Смотреть программу</a><button class="btn o" id="fs">На весь экран</button><button class="btn o" id="salute">Салют!</button><button class="btn o" id="glBtn" aria-pressed="false">✨ Зажечь гирлянды</button><button class="btn o" id="trBtn" aria-pressed="false">🎄 Зажечь ёлку</button></div>
       <div class="heroqr" id="heroQR" hidden></div>
   </div><svg class="scene" viewBox="600 40 600 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
     <defs>
+      <clipPath id="ljClip" clipPathUnits="userSpaceOnUse"><rect x="919" y="300" width="500" height="400"/></clipPath>
       <clipPath id="rt"><rect x="900" y="0" width="300" height="640"/></clipPath>
+      <radialGradient id="starhg"><stop offset="0" stop-color="#fff3b8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffcf4a" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient>
       <radialGradient id="glow"><stop offset="0" stop-color="#ffcf4a" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient>
       <g id="tiers">
         <path d="M900 110C870 170 840 200 800 232Q900 256 1000 232C960 200 930 170 900 110Z"/>
@@ -111,15 +156,15 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
     </defs>
     <g id="sky"></g>
     <path d="M-1400 500C-400 470 380 500 560 482S900 470 1200 452S2000 440 2600 450V760H-1400Z" fill="#5a0710" opacity=".7"/>
-    <circle cx="900" cy="340" r="290" fill="url(#glow)"/>
+    <circle id="treeGlow" cx="900" cy="340" r="290" fill="url(#glow)"/>
     <g class="lj-tree">
     <rect x="880" y="520" width="40" height="80" fill="#6b3a1c"/><rect x="900" y="520" width="20" height="80" fill="#4a250f"/><path d="M890 540V596M909 540V596" stroke="#3a1c0b" stroke-width="1.6" opacity=".5"/>
-    <path id="ljn" d="M920 557L909 565L920 573Z" fill="#1f0d05"/><path d="M920 560L913 565L920 570Z" fill="#d9a766"/>
+    <path id="ljn" d="M920 541L906 561L920 581Z" fill="#1f0d05"/><path d="M920 548L912 561L920 574Z" fill="#d9a766"/>
     <use href="#tiers" fill="#0f7a4c"/>
     <use href="#tiers" fill="#095c38" clip-path="url(#rt)"/>
     <use href="#tiers" fill="none" stroke="#46b57d" stroke-width="2" opacity=".6"/>
     <g id="bulbs"></g>
-    <polygon id="star" points="900,62 911,88 939,90 917,107 925,134 900,118 875,134 883,107 861,90 889,88" fill="#ffcf4a" stroke="#fff3b8" stroke-width="2"/>
+    <g id="starW"><circle id="starHalo" cx="900" cy="100" r="78" fill="url(#starhg)"/><polygon id="star" points="900,62 911,88 939,90 917,107 925,134 900,118 875,134 883,107 861,90 889,88" stroke-linejoin="round"/></g>
     </g>
     <g>
       <rect x="742" y="528" width="84" height="64" rx="4" fill="#ff7a93"/><rect x="742" y="528" width="84" height="64" rx="4" fill="#d24a66" clip-path="url(#rt)"/><rect x="778" y="528" width="12" height="64" fill="#ffcf4a"/><rect x="742" y="552" width="84" height="10" fill="#ffcf4a"/>
@@ -128,7 +173,7 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
     </g>
     <path d="M-1400 590C-600 560 320 586 470 572S760 566 900 588S1100 574 1200 562S2000 570 2600 566V760H-1400Z" fill="#fff4e8"/>
     <path d="M-1400 622C-200 606 420 616 640 606S1000 612 1200 598S2000 606 2600 602V760H-1400Z" fill="#f1dcd6"/>
-    <g id="lj" transform="translate(1058 602) scale(1.8)">
+    <g clip-path="url(#ljClip)"><g id="lj" transform="translate(1060 602) scale(1.8)">
       <ellipse cx="-4" cy="1" rx="17" ry="3" class="nl" fill="#b99a96" opacity=".55"/>
       <rect x="-8" y="-20" width="7" height="16" fill="#4a2a14"/><rect x="1" y="-20" width="7" height="16" fill="#3a200f"/>
       <path d="M-11 -5h10v5h-12q0-4 2-5zM1 -5h10q2 1 2 5h-12z" fill="#1b0a0c"/>
@@ -148,25 +193,26 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
           <rect x="-27" y="-4" width="31" height="8" rx="4" fill="#c4161f"/>
           <rect x="-27" y="-4" width="5" height="8" rx="2" fill="#7a0a12"/>
           <g transform="translate(-24 0)"><g class="lj-x">
-            <path class="nl" d="M17 1C7 -3 -8 3 -32 0" stroke="#2a0508" stroke-width="5.4" stroke-linecap="round" fill="none"/>
-            <path class="nl" d="M17 1C7 -3 -8 3 -32 0" stroke="#6e4220" stroke-width="4" stroke-linecap="round" fill="none"/>
-            <path class="nl" d="M17 .6C7 -3.4 -8 2.6 -32 -.4" stroke="#9a6332" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-            <path class="nl" d="M15 -.4C7 -3.6 -8 1.6 -30 -1.1" stroke="#b9814a" stroke-width=".9" stroke-linecap="round" fill="none"/>
-            <ellipse id="ljHeel" cx="17" cy="1" rx="3.4" ry="4.6" fill="#9a6332" stroke="#2a0508" stroke-width=".8"/>
-            <g transform="rotate(85 -32 0)">
-              <rect x="-36" y="-9.5" width="9" height="4.6" rx="1" fill="#5f6872"/>
-              <path d="M-37 5.5H-26L-22.5 15.5Q-31.5 22 -40.5 15.5Z" fill="#9aa3ad"/>
-              <rect id="ljEye" x="-37.5" y="-5.5" width="12" height="11" rx="1.6" fill="#5f6872"/>
-              <path class="nl" d="M-33 7L-31 14" stroke="#c8d0d8" stroke-width="1" stroke-linecap="round" fill="none"/>
-              <path id="ljEdge" class="nl" d="M-40.5 15.5Q-31.5 22 -22.5 15.5" stroke="#eef3f7" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            <g transform="translate(-32 0) scale(1 -1)">
+              <path class="nl" d="M47 1.2C34 -1.2 16 2.2 -3 0" stroke="#2a0508" stroke-width="5.6" stroke-linecap="round" fill="none"/>
+              <path class="nl" d="M47 1.2C34 -1.2 16 2.2 -3 0" stroke="#7a4a22" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <path class="nl" d="M46 0.4C34 -1.9 16 1.4 -2 -0.8" stroke="#b9814a" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+              <ellipse id="ljHeel" cx="47.5" cy="1.4" rx="2.6" ry="3.4" fill="#7a4a22" stroke="#2a0508" stroke-width=".8"/>
+              <g class="lj-h">
+                <path d="M-1 -3.6H9.5V7.2Q4.2 8.6 -1 7.2Z" fill="#4e5660"/>
+                <path d="M-1 -3.6L9.5 -3.6Q10.5 -10 18.5 -17.5Q7 -23.5 -5.5 -19.5Q-1.6 -11 -1 -3.6Z" fill="#9aa3ad"/>
+                <path id="ljEdgeFill" class="nl" d="M18.5 -17.5Q7 -23.5 -5.5 -19.5L-4.2 -16.3Q7 -19.8 16.2 -15Z" fill="#e6edf2"/>
+                <path class="nl" d="M1.5 -6.5Q3 -12 1 -16" stroke="#c8d0d8" stroke-width=".9" fill="none" stroke-linecap="round"/>
+                <rect id="ljEye" x="-1" y="-3.6" width="10.5" height="7.2" fill="#6b747e"/>
+              </g>
             </g>
             <rect x="12" y="-3.6" width="13" height="7.2" rx="3.6" fill="#a8101a"/>
             <circle cx="12" cy="0.5" r="3.6" fill="#7a4a26"/><circle cx="0" cy="0" r="3.6" fill="#7a4a26"/>
           </g></g>
         </g></g>
       </g></g>
-    </g>
-    <g transform="translate(920 565)">
+    </g></g>
+    <g transform="translate(920 561)">
       <rect class="lj-c nl" x="-4.2" y="-1.7" width="8.4" height="3.4" rx=".7" fill="#e8c99a" stroke="#4a2410" stroke-width=".9" style="--dx:28px;--up:-34px;--dy:24px;--r:420deg"/>
       <rect class="lj-c nl" x="-3.4" y="-1.7" width="6.8" height="3.4" rx=".7" fill="#c9965e" stroke="#4a2410" stroke-width=".9" style="--dx:48px;--up:-26px;--dy:28px;--r:-380deg"/>
       <rect class="lj-c nl" x="-4.6" y="-1.7" width="9.2" height="3.4" rx=".7" fill="#e8c99a" stroke="#4a2410" stroke-width=".9" style="--dx:70px;--up:-40px;--dy:26px;--r:520deg"/>
@@ -2764,8 +2810,8 @@ if(!reduce)requestAnimationFrame(loop);
 /* tree bulbs + sky */
 const NS='http://www.w3.org/2000/svg';
 const tierEnds=[[804,232,1000,232,256],[760,322,1044,322,350],[720,424,1084,424,456],[688,524,1116,524,560]];
-let bh='';tierEnds.forEach((q,k)=>{const n=7+k*2;for(let i=1;i<n;i++){const u=i/n,x=(1-u)**2*q[0]+2*u*(1-u)*900+u*u*q[2],y=(1-u)**2*q[1]+2*u*(1-u)*(q[4]-8)+u*u*q[3]-6;bh+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${k>1?8:6.5}" fill="${COL[(i+k)%COL.length]}" style="animation-delay:${(Math.random()*1.6).toFixed(2)}s"/>`}});
-$('#bulbs').innerHTML=bh;
+const bg=['','',''];tierEnds.forEach((q,k)=>{const n=7+k*2;for(let i=1;i<n;i++){const u=i/n,x=(1-u)**2*q[0]+2*u*(1-u)*900+u*u*q[2],y=(1-u)**2*q[1]+2*u*(1-u)*(q[4]-8)+u*u*q[3]-6,r=k>1?8:6.5,c=COL[(i+k)%COL.length],td=(((3-k)*.25)+u*.2).toFixed(2)+'s';bg[(i+k)%3]+=`<circle class="bh" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*2.3).toFixed(1)}" fill="${c}" style="--td:${td}"/><circle class="bb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" style="--td:${td}"/>`}});
+$('#bulbs').innerHTML=bg.map((h,i)=>`<g class="tg tg${i}">${h}</g>`).join('');
 let sk='',seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 for(let i=0;i<70;i++)sk+=`<circle cx="${(rnd()*1200).toFixed(0)}" cy="${(rnd()*420).toFixed(0)}" r="${(rnd()*1.8+.4).toFixed(1)}" fill="#fff4e8" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`;
 $('#sky').innerHTML=sk;
@@ -2849,6 +2895,75 @@ $('#more').onclick=()=>{if(!ck.classList.contains('cracked')){crack();return}ck.
 /* misc */
 $('#salute').onclick=()=>salute(8);
 $('#fs').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.())?.catch?.(()=>{})};
+
+/* ===== гирлянды и ёлка (включаются кнопками / G, T) ===== */
+(()=>{
+const LK='og27lights',SV=NS=>NS;
+let st={g:0,t:0};try{st=Object.assign(st,JSON.parse(localStorage.getItem(LK)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(LK,JSON.stringify(st))}catch(e){}};
+const X='http://www.w3.org/2000/svg';
+const defs=document.createElement('div');defs.id='glDefs';defs.setAttribute('aria-hidden','true');
+defs.innerHTML=`<svg width="0" height="0"><defs>
+<radialGradient id="glHalo"><stop offset="0" stop-color="#ffe7b0" stop-opacity=".75"/><stop offset=".35" stop-color="#ffd27a" stop-opacity=".38"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+<symbol id="glTree" viewBox="0 0 24 26" overflow="visible"><path d="M12 0V4" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M12 3.5L7.6 10.6H16.4Z M12 7L6.4 15H17.6Z M12 10.5L4.6 19.6H19.4Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><rect x="11" y="19.5" width="2" height="3" fill="currentColor"/></symbol>
+<symbol id="glFlake" viewBox="0 0 24 26" overflow="visible"><path d="M12 0V4" stroke="currentColor" stroke-width="1.3" fill="none"/><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><g id="glArm"><path d="M12 13V4.2M12 8L9.6 5.8M12 8L14.4 5.8"/></g><use href="#glArm" transform="rotate(60 12 13)"/><use href="#glArm" transform="rotate(120 12 13)"/><use href="#glArm" transform="rotate(180 12 13)"/><use href="#glArm" transform="rotate(240 12 13)"/><use href="#glArm" transform="rotate(300 12 13)"/></g></symbol>
+</defs></svg>`;
+document.body.appendChild(defs);
+const mk=id=>{const d=document.createElement('div');d.className='gl';d.id=id;d.setAttribute('aria-hidden','true');document.body.appendChild(d);return d};
+const GL=[mk('glL'),mk('glR'),mk('glT')];
+const q2=(a,b,c,t)=>(1-t)**2*a+2*t*(1-t)*b+t*t*c;
+function build(el,kind,mob){
+  const W=el.clientWidth,H=el.clientHeight,side=kind!=='T';if(!W||!H)return;
+  const sz=mob?17:27,bow=side?(mob?9:34):(mob?12:24),att=side?(mob?2:3):3;
+  const run=side?H:W,i0=kind==='T'?(mob?20:64):0,run2=kind==='T'?W-2*i0:run;
+  const segN=Math.max(1,Math.round(run2/(mob?150:190))),segL=run2/segN;
+  const sgn=kind==='R'?-1:1,ax=kind==='R'?W-att:att;
+  let wa='',wb='',sil='',tw=['','','',''],k=0;
+  for(let j=0;j<segN;j++){
+    const a=side?[ax,j*segL]:[i0+j*segL,att],b=side?[ax,(j+1)*segL]:[i0+(j+1)*segL,att];
+    const c=side?[ax+sgn*bow*2,(a[1]+b[1])/2]:[(a[0]+b[0])/2,att+bow*2];
+    const N=Math.ceil(segL/4),pa=[],pb=[];
+    for(let n=0;n<=N;n++){const t=n/N,x=q2(a[0],c[0],b[0],t),y=q2(a[1],c[1],b[1],t);
+      const dx=2*(1-t)*(c[0]-a[0])+2*t*(b[0]-c[0]),dy=2*(1-t)*(c[1]-a[1])+2*t*(b[1]-c[1]),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,o=Math.sin(n*1.1)*1.1;
+      pa.push((x+nx*o).toFixed(1)+' '+(y+ny*o).toFixed(1));pb.push((x-nx*o).toFixed(1)+' '+(y-ny*o).toFixed(1))}
+    wa+='M'+pa.join('L');wb+='M'+pb.join('L');
+    const cnt=Math.max(1,Math.round(segL/(mob?52:62)));
+    for(let i=0;i<cnt;i++){const t=(i+.5)/cnt,x=q2(a[0],c[0],b[0],t),y=q2(a[1],c[1],b[1],t);
+      const d=side?.35+(y/H)*.85:(x/W)*.4,use=k%2?'glFlake':'glTree',rot=((k*37)%9-4)*.8,K=sz/24,bx=x,by=y+13*K;
+      sil+=`<use class="sil" width="24" height="26" href="#${use}" style="--d:${d.toFixed(2)}s" transform="translate(${(x-sz/2).toFixed(1)} ${y.toFixed(1)}) rotate(${rot} ${sz/2} 0) scale(${K.toFixed(3)})"/>`;
+      tw[k%4]+=`<circle class="hl" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(sz*1.05).toFixed(1)}" fill="url(#glHalo)" style="--d:${d.toFixed(2)}s"/><circle class="bl" cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(sz*.2).toFixed(1)}" fill="#fff6dc" style="--d:${d.toFixed(2)}s"/>`;k++}
+  }
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path class="wa" d="${wa}"/><path class="wb" d="${wb}"/>${sil}${tw.map((h,i)=>`<g class="tw tw${i}">${h}</g>`).join('')}</svg>`;
+}
+const hdr=$('.top');
+function layout(){
+  const mob=innerWidth<700;
+  document.documentElement.style.setProperty('--hh',(hdr?hdr.offsetHeight:56)+'px');
+  GL.forEach((el,i)=>build(el,'LRT'[i],mob));
+}
+const gb=$('#glBtn'),tb=$('#trBtn'),scene=$('.scene');
+function paint(){
+  GL.forEach(e=>e.classList.toggle('gl-on',!!st.g));scene.classList.toggle('tr-on',!!st.t);
+  gb.setAttribute('aria-pressed',st.g?'true':'false');gb.textContent=st.g?'Погасить гирлянды':'✨ Зажечь гирлянды';
+  tb.setAttribute('aria-pressed',st.t?'true':'false');tb.textContent=st.t?'Погасить ёлку':'🎄 Зажечь ёлку';
+}
+layout();
+/* восстановление без волны */
+GL.forEach(e=>e.classList.add('gl-inst'));scene.classList.add('tr-inst');paint();
+requestAnimationFrame(()=>requestAnimationFrame(()=>{GL.forEach(e=>e.classList.remove('gl-inst'));scene.classList.remove('tr-inst')}));
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const on=GL.map(e=>e.classList.contains('gl-on'));GL.forEach(e=>e.classList.add('gl-inst'));layout();GL.forEach((e,i)=>e.classList.toggle('gl-on',on[i]));requestAnimationFrame(()=>requestAnimationFrame(()=>GL.forEach(e=>e.classList.remove('gl-inst'))))},150)});
+if(window.ResizeObserver&&hdr)new ResizeObserver(()=>{const h=hdr.offsetHeight+'px';if(document.documentElement.style.getPropertyValue('--hh')!==h)layout()}).observe(hdr);
+const togG=()=>{st.g=st.g?0:1;save();paint()},togT=()=>{st.t=st.t?0:1;save();paint()};
+gb.onclick=togG;tb.onclick=togT;
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  const k=e.code==='KeyG'||e.key==='g'||e.key==='G'||e.key==='п'||e.key==='П'?'g':e.code==='KeyT'||e.key==='t'||e.key==='T'||e.key==='е'||e.key==='Е'?'t':'';
+  if(!k)return;
+  if(!GM.hidden||!modal.hidden||document.querySelector('.modpop,#pl'))return;
+  const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
+  k==='g'?togG():togT();
+});
+})();
 $('#reset').onclick=()=>open(`<h3>Начать вечер с нуля?</h3><p>Банк, счёт команд, открытые поздравления и подарки обнулятся. Имена и названия команд останутся.</p><div class="tools"><button class="btn" id="rsy">Да, обнулить</button><button class="btn o" id="rsn">Отмена</button></div>`);
 $('#mb').addEventListener('click',e=>{if(e.target.id==='rsn')close();if(e.target.id==='rsy'){S.bank=0;S.teams.forEach(t=>t.s=0);S.ov={};S.og={};S.used=[];S.sv=JSON.parse(JSON.stringify(SV0));save();bank();drawTeams();drawV();drawG();close()}});
 
