@@ -3233,6 +3233,9 @@ OG.css(`
 .sg-cv{width:100%;max-width:1000px;height:auto;max-height:24vh;border-radius:16px;background:var(--bg3);border:1px solid var(--line)}
 .sg-play{font-size:clamp(24px,4vw,44px);padding:.3em 1.4em}
 .sg-ans{min-height:1.4em;text-align:center}.sg-ans div{margin:2px 0}
+.sg-val{font-size:clamp(24px,2.6vw,38px);font-weight:700;text-align:center}.sg-val b{color:var(--gold);font-size:1.4em}
+.sg-board{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:1150px;margin:6px auto}
+.sg-pl{display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--line);border-radius:14px;padding:6px 8px 6px 14px}.sg-pl .nm{font-weight:700}.sg-pl b{color:var(--gold);min-width:2.5em;text-align:right}
 `);
 const S = {ctx:null, an:null, songs:[], nodes:[], tm:0, raf:0, playing:false, pool:{}, busy:false, q:{}};
 const ok = () => S.songs.filter(s => s.buf);
@@ -3312,6 +3315,7 @@ async function loadFiles(files, ui) {
       const s = {key, file: f.name, name: clean(f.name), start: 0, buf: null};
       { const m = f.name.match(/^\s*(\d{1,2})(?!\d)/), L = (OG.data('songs') || []).flatMap(g => g.songs); const k = m && L.find(x => +x.n === +m[1]); if (k) { s.name = k.artist + ' — ' + k.title; s.start = +k.start || 0; } }
       try { s.buf = await S.ctx.decodeAudioData(await f.arrayBuffer()); } catch (e) { s.buf = null; }
+      if (s.buf && s.buf.duration <= 20) { s.start = 0; s.name = clean(f.name).replace(' - ', ' — '); }
       S.songs.push(s); ui.add(s);
     }
     done++;
@@ -3352,7 +3356,7 @@ function loadScreen() {
 
 // ---------- экран 2: раунды ----------
 const R = [
-  {id:'cls', t:'Классика 2-5-10', d:'2 секунды с отметки старта. Не узнали? Ещё 5, потом 10.', n:1, sc:'Классика: угадали за 2 с — +3, за 5 с — +2, за 10 с — +1',
+  {id:'cls', t:'Классика 2-5-10-15', d:'2 секунды — 100 баллов. Сомневаетесь? 5 с — 80, 10 с — 50, 15 с — 20.', n:1, sc:'Баллы: 2 с — 100, 5 с — 80, 10 с — 50, 15 с — 20',
     sp: (a, d) => [{s:a[0], dur:d||2, rate:1}]},
   {id:'rev', t:'Задом наперёд', d:'Тот же фрагмент, 4 секунды, но перевёрнутый.', n:1, sc:'Угадали название — +2',
     sp: a => [{s:a[0], dur:4, rate:1, rev:true}]},
@@ -3376,6 +3380,7 @@ function roundsScreen() {
     c.onclick = () => question(r); cards.appendChild(c);
   });
   const tools = el('div', 'tools'), back = el('button', 'btn o s', 'К списку песен'); back.onclick = loadScreen; tools.appendChild(back);
+  const P = PTS(); if (P.some(Boolean)) { const sb = el('div', 'sg-board'); OG.teams().map((t, i) => ({t, p: P[i] || 0})).sort((a, c) => c.p - a.p).forEach(x => { const row = el('div', 'sg-pl'); row.append(el('span', 'nm', x.t.n), el('b', '', String(x.p))); sb.appendChild(row); }); const rs = el('button', 'btn o s', 'Обнулить баллы'); rs.onclick = () => { OG.store('songPts', []); roundsScreen(); }; tools.appendChild(rs); b.append(el('div', 'lead', 'Баллы в «Классике»:'), sb); }
   b.append(el('div', 'lead', `Выберите раунд. Песен в игре: ${n}.`), cards, el('div', 'hint', 'Очки — кнопками в нижней полосе команд.'), tools);
 }
 
@@ -3388,16 +3393,40 @@ function draw(r) {
   }
   return {songs: got, left: P.length, again};
 }
+const LAD = [[2,100],[5,80],[10,50],[15,20]];
+const PTS = () => { const a = OG.store('songPts'); return Array.isArray(a) ? a : []; };
+function ladder(r, d, b) {
+  let lvl = 0, done = false;
+  const wrap = el('div', 'qv'), cv = el('canvas', 'sg-cv'); cv.width = 1200; cv.height = 240;
+  const val = el('div', 'sg-val'), tools = el('div', 'tools'), btns = [];
+  const setVal = () => { val.innerHTML = `Сейчас: <b>${LAD[lvl][1]}</b> баллов`; btns.forEach((x, i) => { x.disabled = done || i < lvl; x.classList.toggle('o', i !== lvl); }); };
+  LAD.forEach(([sec, pts], i) => { const x = el('button', 'btn' + (i ? ' o' : ' sg-play'), `${i ? '' : '▶ '}${sec} с · ${pts}`); x.dataset.lvl = i;
+    x.onclick = () => { if (i < lvl) return; lvl = i; setVal(); play([{s: d.songs[0], dur: sec, rate: 1}], cv); }; btns.push(x); tools.appendChild(x); });
+  const board = el('div', 'sg-board');
+  const drawB = () => { const P = PTS(); board.innerHTML = ''; OG.teams().forEach((t, i) => { const row = el('div', 'sg-pl'); row.append(el('span', 'nm', t.n), el('b', '', String(P[i] || 0)));
+    const g = el('button', 'btn s', 'Угадал'); g.disabled = done; g.onclick = () => give(i, g); row.appendChild(g); board.appendChild(row); });
+    if (!OG.teams().length) board.appendChild(el('div', 'hint', 'Добавьте участников в «Телефоны и QR», чтобы считать баллы.')); };
+  const ans = el('div', 'qans sg-ans');
+  const show = () => { stop(); ans.textContent = ''; ans.appendChild(el('div', 'qtext', d.songs[0].name)); sa.disabled = true; };
+  const give = (i, e) => { if (done) return; done = true; const P = PTS(); P[i] = (P[i] || 0) + LAD[lvl][1]; OG.store('songPts', P); show(); drawB(); setVal();
+    if (e) { const q = e.getBoundingClientRect(); OG.burst(q.left + q.width / 2, q.top, 50); } };
+  const t2 = el('div', 'tools'), sa = el('button', 'btn o', 'Показать ответ'), nx = el('button', 'btn', 'Следующая песня');
+  sa.onclick = show; nx.onclick = () => question(r); t2.append(sa, nx);
+  wrap.append(el('div', 'qbig', 'Песня ' + S.q[r.id]), val, cv, tools, ans, board, t2,
+    el('div', 'hint', `Осталось ${d.left} ${pl(d.left, 'песня', 'песни', 'песен')}` + (d.again ? ' (круг пройден, песни пошли заново)' : '') + '. Кто нажал кнопку на телефоне — отвечает; «Верно» на полосе сверху или «Угадал» здесь начисляет баллы текущего уровня.'));
+  b.appendChild(wrap); setVal(); drawB(); viz(cv);
+  return {give};
+}
 function question(r) {
   stop();
   const d = draw(r), num = S.q[r.id] = (S.q[r.id] || 0) + 1;
+  if (r.id === 'cls') { let L = null; const b = OG.show(r.t, {onEsc: () => { stop(); roundsScreen(); }, buzz: true, onBuzz: () => stop(), onCorrect: i => L && L.give(i)}); L = ladder(r, d, b); setTimeout(() => { const x = b.querySelector('[data-lvl="0"]'); if (x && x.isConnected) x.click(); }, 250); return; }
   const b = OG.show(r.t, {onEsc: () => { stop(); roundsScreen(); }, buzz: true, onBuzz: () => stop()});
   const wrap = el('div', 'qv'), cv = el('canvas', 'sg-cv'); cv.width = 1200; cv.height = 240;
   const pb = el('button', 'btn sg-play', '▶ Играть'), tools = el('div', 'tools'); pb.id = 'sg-play';
   const go = dur => () => { play(r.sp(d.songs, dur), cv); };
   pb.onclick = go();
   tools.appendChild(pb);
-  if (r.id === 'cls') [5, 10].forEach(x => { const e = el('button', 'btn o', `Ещё (${x} с)`); e.onclick = go(x); tools.appendChild(e); });
   const ans = el('div', 'qans sg-ans'), t2 = el('div', 'tools');
   const sa = el('button', 'btn o', 'Показать ответ'), nx = el('button', 'btn o', 'Следующий вопрос');
   sa.onclick = () => {
