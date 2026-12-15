@@ -129,8 +129,7 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
 @keyframes lj-c{0%{opacity:1;transform:translate(0,0) rotate(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}16%{opacity:1;transform:translate(calc(var(--dx)*.55),var(--up)) rotate(calc(var(--r)*.5));animation-timing-function:cubic-bezier(.5,0,.9,.6)}36%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}46%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
 .lj-s{transform-origin:0 0;opacity:0;animation:lj-s 1.4s ease-in infinite}
 @keyframes lj-s{0%{opacity:0;transform:translate(0,0)}6%{opacity:.95;transform:translate(0,0)}45%{opacity:.9}60%,100%{opacity:0;transform:translate(var(--sx),34px)}}
-.lj-h{transform:rotate(-90deg);transform-origin:0 0;animation:lj-h 1.4s infinite}
-@keyframes lj-h{0%,54%{transform:rotate(0)}62%,70%{transform:rotate(-90deg)}78%,100%{transform:rotate(0)}}
+.lj-h{transform:rotate(-90deg);transform-origin:0 0}
 .lj-tree,.lj-c,.lj-s{animation-delay:-.532s}
 @media(max-width:760px){.hin{grid-template-columns:1fr}.scene{max-height:360px}.htext{padding:30px 0 0}}
 </style>
