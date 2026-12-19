@@ -4571,7 +4571,7 @@ window.OGRelay=function(id,onMsg,onState){
 (()=>{const q=new URLSearchParams(location.search),n=Math.min(4,+q.get('selftest')||0);if(!n||q.get('join'))return;
  addEventListener('load',()=>setTimeout(()=>{let room='';try{room=JSON.parse(localStorage.getItem('ogonek27')).sv.room}catch(e){}if(!room)return;
   const box=document.createElement('div');box.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;display:flex;gap:6px';
-  for(let k=1;k<=n;k++){const f=document.createElement('iframe');f.src=location.pathname+'?join='+encodeURIComponent(room)+'&tp='+k;f.title='Тестовый телефон '+k;f.style.cssText='width:280px;height:500px;border:2px solid #f0c36a;border-radius:12px;background:#000';box.appendChild(f)}
+  for(let k=1;k<=n;k++){const f=document.createElement('iframe');f.src=location.pathname+'?join='+encodeURIComponent(room)+'&tp='+k+'&v='+Date.now();f.title='Тестовый телефон '+k;f.style.cssText='width:280px;height:500px;border:2px solid #f0c36a;border-radius:12px;background:#000';box.appendChild(f)}
   document.body.appendChild(box)},1500))})();</script>
 <script>/* player.js */
 try{
