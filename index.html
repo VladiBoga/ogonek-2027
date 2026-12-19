@@ -4563,10 +4563,23 @@ window.OGRelay=function(id,onMsg,onState){
    c.ws.onerror=()=>{}};
   open();return c};
  BR.forEach(u=>cs.push(mk(u)));
+ /* Канал через сервер PeerJS (порт 443): сервер пересылает сообщения типа CANDIDATE, если в них есть поля как у настоящего кандидата */
+ const P={up:false,ws:null,hb:null,pj:1};const pid=id.replace(/[^A-Za-z0-9_-]/g,'');const ptok=Math.random().toString(36).slice(2);
+ const recv=o=>{if(!o||!o.s||typeof o.n!=='number')return;if(last[o.s]!=null&&o.n<=last[o.s]&&o.n>last[o.s]-100000)return;last[o.s]=o.n;onMsg(o.s,o.d)};
+ const popen=()=>{if(closed)return;P.up=false;try{P.ws=new WebSocket('wss://0.peerjs.com:443/peerjs?key=peerjs&id='+encodeURIComponent(pid)+'&token='+ptok)}catch(e){setTimeout(popen,4000);return}
+  P.ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(!m)return;
+   if(m.type==='OPEN'){P.up=true;onState&&onState('open',upN())}
+   else if(m.type==='CANDIDATE'&&m.payload&&m.payload.og)recv(m.payload.og)};
+  P.ws.onclose=()=>{const was=P.up;P.up=false;if(was)onState&&onState(upN()?'open':'closed',upN());if(!closed)setTimeout(popen,3000)};
+  P.ws.onerror=()=>{}};
+ clearInterval(P.hb);P.hb=setInterval(()=>{try{P.ws&&P.ws.readyState===1&&P.ws.send('{"type":"HEARTBEAT"}')}catch(_){}},5000);
+ popen();cs.push(P);
  const base=Date.now()%1e9;
  return {send(dst,d){const n=base+(++seq);const body=enc.encode(JSON.stringify({s:id,n,d}));const pl=[...st(T(dst))];let ok=false;
-   cs.forEach(c=>{if(c.up){try{const u=new Uint8Array(pl.length+body.length);u.set(pl);u.set(body,pl.length);c.ws.send(pk(0x30,u));ok=true}catch(_){}}});return ok},
-  close(){closed=true;cs.forEach(c=>{clearInterval(c.ka);try{c.ws&&c.ws.close()}catch(_){}})},get up(){return upN()>0},get n(){return upN()}}};</script>
+   const obj={s:id,n,d};
+   cs.forEach(c=>{if(!c.up)return;try{if(c.pj){c.ws.send(JSON.stringify({type:'CANDIDATE',dst:dst.replace(/[^A-Za-z0-9_-]/g,''),payload:{candidate:{candidate:'',sdpMid:'0',sdpMLineIndex:0},type:'data',connectionId:'dc_og',og:obj}}));ok=true}
+    else{const u=new Uint8Array(pl.length+body.length);u.set(pl);u.set(body,pl.length);c.ws.send(pk(0x30,u));ok=true}}catch(_){}});return ok},
+  close(){closed=true;clearInterval(P.hb);cs.forEach(c=>{clearInterval(c.ka);try{c.ws&&c.ws.close()}catch(_){}})},get up(){return upN()>0},get n(){return upN()}}};</script>
 <script>/* Самопроверка связи для отладки: index.html?selftest=2 открывает на компьютере тестовые «телефоны» во встроенных окнах */
 (()=>{const q=new URLSearchParams(location.search),n=Math.min(4,+q.get('selftest')||0);if(!n||q.get('join'))return;
  addEventListener('load',()=>setTimeout(()=>{let room='';try{room=JSON.parse(localStorage.getItem('ogonek27')).sv.room}catch(e){}if(!room)return;
