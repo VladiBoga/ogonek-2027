@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#111;color:#eee;font:12px sans-serif}
 #g{display:grid;gap:4px;padding:4px}
 .c{position:relative;background:#222;overflow:hidden}
-.c img{width:100%;height:100%;object-fit:contain;display:block}
+.c i{position:absolute;inset:0;background:center/contain no-repeat}.c::before{content:attr(data-n);position:absolute;left:2px;top:2px;background:#000c;color:#ff0;font-size:18px;padding:0 4px;z-index:2}
 .c b{position:absolute;left:2px;top:2px;background:#000c;color:#ff0;font-size:18px;padding:0 4px}
 pre{white-space:pre-wrap;font-size:11px;margin:4px}</style>
 <div id="g"></div><pre id="t"></pre>
@@ -21,9 +21,9 @@ async function run(){let q;
  if(P.get('titles')){const o=P.get('titles').split('|');pages.sort((a,b)=>o.indexOf(a.title.slice(5))-o.indexOf(b.title.slice(5)))}else pages.sort((a,b)=>(a.index||0)-(b.index||0));
  pages=pages.filter(p=>p.imageinfo&&/\.(jpe?g|png|webp|tiff?)$/i.test(p.title));const SEL=P.get('sel')?P.get('sel').split(',').map(Number):null;const idx=pages.map((_,i)=>i+1);if(SEL){pages=SEL.map(k=>pages[k-1]).filter(Boolean)}
  const L=[];pages.forEach((p,i0)=>{const i=SEL?SEL[i0]-1:i0;const ii=p.imageinfo[0],m=ii.extmetadata||{};
-  const d=document.createElement('div');d.className='c';d.style.height=h+'px';d.innerHTML=`<img src="${ii.thumburl}"><b>${i+1}</b>`;g.appendChild(d);
-  L.push(P.get('full')||SEL?`${i+1}|${p.title.slice(5)}|${(m.LicenseShortName||{}).value||''}|${((m.Artist||{}).value||'').replace(/<[^>]+>/g,'').trim().slice(0,80)}|${ii.width}x${ii.height}`:`${i+1}|${p.title.slice(5,45)}|${((m.LicenseShortName||{}).value||'').replace('Public domain','PD')}`)});
- t.textContent=L.join('\n')+(r.continue?'\nCONT '+JSON.stringify(r.continue):'')}
+  const d=document.createElement('div');d.className='c';d.style.height=h+'px';d.dataset.n=i+1;d.innerHTML=`<i style="background-image:url('${ii.thumburl}')"></i>`;g.appendChild(d);
+  L.push(P.get('full')||SEL?`${i+1}|${p.title.slice(5)}|${(m.LicenseShortName||{}).value||''}|${((m.Artist||{}).value||'').replace(/<[^>]+>/g,'').trim().slice(0,80)}|${ii.width}x${ii.height}`:`${i+1}:${((m.LicenseShortName||{}).value||'').replace('Public domain','PD').replace(/ /g,'')}`)});
+ t.textContent=L.join(SEL?'\n':' ')+(r.continue?'\nCONT '+JSON.stringify(r.continue):'')}
 
 async function uns(){const q=P.get('u'),pg=P.get('page')||1;
  const r=await (await fetch(`https://unsplash.com/napi/search/photos?query=${encodeURIComponent(q)}&per_page=${P.get('n')||30}&page=${pg}`)).json();
