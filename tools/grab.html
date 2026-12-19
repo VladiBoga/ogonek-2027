@@ -17,12 +17,12 @@ async function run(){let q;
  else if(P.get('titles'))q='titles='+encodeURIComponent(P.get('titles').split('|').map(x=>'File:'+x).join('|'));
  const r=await (await fetch(A+q+`&iiurlwidth=${w}`)).json();
  if(r.error){t.textContent=JSON.stringify(r.error);return}
- let pages=Object.values((r.query||{}).pages||{});
+ let pages=Object.values((r.query||{}).pages||{});const raw=pages.length,noii=pages.filter(p=>!p.imageinfo).map(p=>p.title).slice(0,5);
  if(P.get('titles')){const o=P.get('titles').split('|');pages.sort((a,b)=>o.indexOf(a.title.slice(5))-o.indexOf(b.title.slice(5)))}else pages.sort((a,b)=>(a.index||0)-(b.index||0));
  pages=pages.filter(p=>p.imageinfo&&/\.(jpe?g|png|webp|tiff?)$/i.test(p.title));
  const L=[];pages.forEach((p,i)=>{const ii=p.imageinfo[0],m=ii.extmetadata||{};
   const d=document.createElement('div');d.className='c';d.style.height=h+'px';d.innerHTML=`<img src="${ii.thumburl}"><b>${i+1}</b>`;g.appendChild(d);
   L.push(`${i+1}|${p.title.slice(5)}|${(m.LicenseShortName||{}).value||''}|${((m.Artist||{}).value||'').replace(/<[^>]+>/g,'').trim().slice(0,60)}|${ii.width}x${ii.height}`)});
- t.textContent=L.join('\n')+(r.continue?'\nCONT '+JSON.stringify(r.continue):'')}
+ t.textContent=`raw ${raw} noii ${JSON.stringify(noii)}\n`+L.join('\n')+(r.continue?'\nCONT '+JSON.stringify(r.continue):'')}
 run().catch(e=>t.textContent='ERR '+e);
 </script>
