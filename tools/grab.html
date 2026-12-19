@@ -22,7 +22,7 @@ async function run(){let q;
  pages=pages.filter(p=>p.imageinfo&&/\.(jpe?g|png|webp|tiff?)$/i.test(p.title));
  const L=[];pages.forEach((p,i)=>{const ii=p.imageinfo[0],m=ii.extmetadata||{};
   const d=document.createElement('div');d.className='c';d.style.height=h+'px';d.innerHTML=`<img src="${ii.thumburl}"><b>${i+1}</b>`;g.appendChild(d);
-  L.push(`${i+1}|${p.title.slice(5)}|${(m.LicenseShortName||{}).value||''}|${((m.Artist||{}).value||'').replace(/<[^>]+>/g,'').trim().slice(0,60)}|${ii.width}x${ii.height}`)});
- t.textContent=`raw ${raw} noii ${JSON.stringify(noii)}\n`+L.join('\n')+(r.continue?'\nCONT '+JSON.stringify(r.continue):'')}
+  L.push(P.get('full')?`${i+1}|${p.title.slice(5)}|${(m.LicenseShortName||{}).value||''}|${((m.Artist||{}).value||'').replace(/<[^>]+>/g,'').trim().slice(0,80)}|${ii.width}x${ii.height}`:`${i+1}|${p.title.slice(5,45)}|${((m.LicenseShortName||{}).value||'').replace('Public domain','PD')}`)});
+ t.textContent=L.join('\n')+(r.continue?'\nCONT '+JSON.stringify(r.continue):'')}
 run().catch(e=>t.textContent='ERR '+e);
 </script>
