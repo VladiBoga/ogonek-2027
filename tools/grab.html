@@ -24,5 +24,12 @@ async function run(){let q;
   const d=document.createElement('div');d.className='c';d.style.height=h+'px';d.innerHTML=`<img src="${ii.thumburl}"><b>${i+1}</b>`;g.appendChild(d);
   L.push(P.get('full')?`${i+1}|${p.title.slice(5)}|${(m.LicenseShortName||{}).value||''}|${((m.Artist||{}).value||'').replace(/<[^>]+>/g,'').trim().slice(0,80)}|${ii.width}x${ii.height}`:`${i+1}|${p.title.slice(5,45)}|${((m.LicenseShortName||{}).value||'').replace('Public domain','PD')}`)});
  t.textContent=L.join('\n')+(r.continue?'\nCONT '+JSON.stringify(r.continue):'')}
-run().catch(e=>t.textContent='ERR '+e);
+
+async function uns(){const q=P.get('u'),pg=P.get('page')||1;
+ const r=await (await fetch(`https://unsplash.com/napi/search/photos?query=${encodeURIComponent(q)}&per_page=${P.get('n')||30}&page=${pg}`)).json();
+ const L=[];(r.results||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='c';d.style.height=h+'px';
+  const prem=x.premium||x.plus||(x.urls.regular||'').includes('plus.unsplash');
+  d.innerHTML=`<img src="${x.urls.small}"><b>${i+1}${prem?'+':''}</b>`;g.appendChild(d);L.push(`${i+1}|${x.id}|${prem?'PLUS':''}|${(x.user||{}).name||''}`)});
+ t.textContent=L.join('\n')+`\ntotal ${r.total}`}
+(P.get('u')?uns():run()).catch(e=>t.textContent='ERR '+e);
 </script>
