@@ -4240,14 +4240,15 @@ const results=()=>{stopTimers();if(!g)return intro();scr='end';const b=OG.show('
  if(W.length)OG.salute(10);OG.sync()};
 
 /* Телефоны */
-OG.phoneState=(pid,i)=>{if(i<0||!root()||!g)return null;const t=OG.teams()[i];if(!t)return null;const k=keyOf(t),my=(pts()[i]||0);
+const pvPrevState=OG.phoneState,pvPrevOn=OG.onPhone;
+OG.phoneState=(pid,i)=>{if(i<0||!root()||!g)return pvPrevState?pvPrevState(pid,i):null;const t=OG.teams()[i];if(!t)return null;const k=keyOf(t),my=(pts()[i]||0);
  if(scr==='intro'||(scr==='end')!==(g.stage==='end'))return {st:'wait',pts:my};
  if(g.stage==='end'){const P=pts();return {st:'end',pts:my,place:1+OG.teams().filter((_,j)=>(P[j]||0)>my).length,of:OG.teams().length,cor:g.cor[k]||0}}
  const v=g.ans[k],rv=g.stage==='reveal',a=okIdx();
  const o={r:rkey(),n:g.k+1,of:N,st:rv?'reveal':'ask',s:cur().s,o:opts(),mine:v?{c:v.c,x:v.x||''}:null,pts:my};
  if(rv){o.a=a;o.ok=!!v&&v.c===a}
  return o};
-OG.onPhone=(pid,d,i)=>{if(!d||d.t!=='pv'||i<0||!g||g.stage!=='ask'||!root()||d.r!==rkey())return;
+OG.onPhone=(pid,d,i)=>{if(!d||d.t!=='pv'){if(pvPrevOn)pvPrevOn(pid,d,i);return}if(i<0||!g||g.stage!=='ask'||!root()||d.r!==rkey())return;
  const k=keyOf(OG.teams()[i]);const c=d.c;
  if(c===-1){if(g.ans[k]){delete g.ans[k];keep();drawStatus();OG.sync()}return}
  if(!Number.isInteger(c)||c<0||c>3)return;
