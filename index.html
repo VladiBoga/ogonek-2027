@@ -4228,12 +4228,16 @@ const intro=()=>{stopT();load();scr='intro';const b=OG.show('Глиномес',{
  b.innerHTML=`<div class="qv" id="gmRoot"><div class="qbig">Глиномес</div>
  <p class="qtext" style="font-size:clamp(20px,2vw,30px);font-weight:600">Нужен пластилин. Лепщик видит на телефоне пять закрытых карточек и тайком открывает одну. На лепку ${SEC} секунд. Потом все пять карточек появятся на экране: слова в них похожи по форме, например сковородка, мухобойка и лупа. Угадайте, что слеплено, на своих телефонах. Угадавшим по баллу, лепщику столько баллов, сколько человек угадали. Лепят все по кругу.</p>
  <p class="hint">Групп похожих слов: ${D.length}, картинок: ${total}, ещё не попадались: ${freshLeft()}. Раундов будет ${Math.min(Math.max(P.length,0),MAXR)}: по одному на каждого${P.length>MAXR?' (не больше '+MAXR+')':''}.${inGame?` Идёт игра: раунд ${g.k+1} из ${rounds()}.`:''}</p>
- ${P.length<2?'<p class="chint" style="color:var(--pink);font-weight:800;font-size:22px">Нужно хотя бы двое: подключите телефоны кнопкой «Телефоны и QR» вверху</p>':''}
+ <p class="hint" id="gmWho"></p><p class="chint" id="gmNeed" style="color:var(--pink);font-weight:800;font-size:22px">Нужно хотя бы двое: подключите телефоны кнопкой «Телефоны и QR» вверху</p>
  <div class="tools"><button class="btn" id="gmGo">${inGame?'Начать новую игру':'Начать игру'}</button>${inGame?'<button class="btn o" id="gmCont">Продолжить</button>':''}</div>
  <p class="gmcr">Картинки: Twemoji (CC BY 4.0).</p></div>`;
  b.querySelector('#gmGo').onclick=()=>{const P=parts();if(P.length<2){intro();return}OG.resetPoints();OG.started();
   g={id:Math.random().toString(36).slice(2,8),order:P.map(o=>o.k).slice(0,MAXR),k:0,u0:use().n,cor:{},sc:{}};newRound();keep();show()};
  const c=b.querySelector('#gmCont');if(c)c.onclick=show;
+ /* список участников обновляется сам, когда подключаются телефоны */
+ let last='';const who=()=>{if(scr!=='intro'||!root()){stopT();return}const P=parts(),k=P.map(o=>o.k+o.t.n).join(',');if(k===last)return;last=k;
+  const w=b.querySelector('#gmWho'),n=b.querySelector('#gmNeed');if(w)w.innerHTML=P.length?'Участвуют: '+P.map(o=>nm(o.t)).join(', '):'';if(n)n.hidden=P.length>=2;OG.sync()};
+ who();tk=setInterval(who,700);
  OG.sync()};
 
 /* Экран раунда */
