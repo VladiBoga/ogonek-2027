@@ -3137,7 +3137,7 @@ const startT=sec=>{stopT();let left=sec;const b=$('#tb');if(!b)return;b.style.tr
 const tname=i=>{const t=S.teams[i];return (t&&t.pid&&pl(t.pid)?pav(pl(t.pid)):'')+esc(t?t.n:'?')};
 const rankList=()=>S.teams.map((t,i)=>({i,p:svp(i)})).sort((a,b)=>b.p-a.p);
 const gScores=()=>{$('#gScores').innerHTML=(S.teams.length?gmLab():'<span class="hint">Подключите телефоны или добавьте участников в «Телефоны и QR»</span>')+S.teams.map((t,i)=>`<div class="sc">${tname(i)}<b>${svp(i)}</b></div>`).join('');$('#gHost').textContent=S.sv.host?'Ведущий: '+S.sv.host:'Ведущий не выбран'};
-const openGame=(k='sv')=>{useG(k);CUR=k;OPEN=k;gmDraw();mode='sv';tbHide();$('#gHost').hidden=false;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}GM.hidden=false;document.body.style.overflow='hidden';Z.k?svResume():svSetup()};
+const openGame=(k='sv')=>{useG(k);CUR=k;OPEN=k;gmDraw();mode='sv';tbHide();$('#gHost').hidden=false;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}GM.hidden=false;document.body.style.overflow='hidden';Z.k?svResume():svSetup();setTimeout(()=>{try{bzAll()}catch(e){}},0)};
 let OPEN='';
 const closeGame=(quiet)=>{const og=OPEN;OPEN='';stopT();mode='';tbHide();const pp=$('#bzPop');if(pp)pp.hidden=true;GM.hidden=true;document.body.style.overflow='';try{bzAll()}catch(e){}if(!quiet)askPlayed(og)};
 $('#gBack').onclick=()=>closeGame();
@@ -3414,7 +3414,7 @@ const OG=window.OG={esc,reduce,burst,salute,beep,games:{},
  register:(id,o)=>{OG.games[id]=o},
  store:(k,v)=>{S.mods=S.mods||{};if(v!==undefined){S.mods[k]=v;save()}return S.mods[k]},
  show:(title,o={})=>{mode='mod';ogEsc=o.onEsc||null;stopT();try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
-  GM.hidden=false;document.body.style.overflow='hidden';$('#gTitle').textContent=title;$('#gHost').hidden=true;gb.innerHTML='';gb.scrollTop=0;GM.scrollTop=0;ogBar();tbHide();if(S.sv.stage==='avatar'){S.sv.stage='game';save();bzAll()}if(o.buzz||(['marry','preg'].includes(CUR)&&++SHOWN>=2))markStart(CUR);if(o.buzz){TB.o={title,onCorrect:o.onCorrect,onBuzz:o.onBuzz,onWrong:o.onWrong,onReset:o.onReset};tbNew()}return gb},
+  GM.hidden=false;document.body.style.overflow='hidden';$('#gTitle').textContent=title;$('#gHost').hidden=true;gb.innerHTML='';gb.scrollTop=0;GM.scrollTop=0;ogBar();tbHide();if(S.sv.stage==='avatar'){S.sv.stage='game';save()}clearTimeout(BZ.showT);BZ.showT=setTimeout(()=>{try{bzAll()}catch(e){}},0);if(o.buzz||(['marry','preg'].includes(CUR)&&++SHOWN>=2))markStart(CUR);if(o.buzz){TB.o={title,onCorrect:o.onCorrect,onBuzz:o.onBuzz,onWrong:o.onWrong,onReset:o.onReset};tbNew()}return gb},
  buzzNew:()=>tbNew(),
  points:()=>(S.gpts[CUR]||[]).slice(),resetPoints:()=>{S.gpts[CUR]=[];save();ogBar()},started:()=>markStart(CUR),
  close:()=>closeGame(),
