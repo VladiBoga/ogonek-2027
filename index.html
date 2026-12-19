@@ -3088,7 +3088,7 @@ addEventListener('keydown',e=>{
 })();
 /* «Начать вечер с нуля»: очки, итоги и прогресс всех игр, огоньки, поздравления, подарки. Игроки, телефоны (комната QR), песни и фото остаются. */
 const resetEvening=()=>{
- S.bank=DEF.bank;S.teams.forEach(t=>t.s=0);S.gpts={};S.played={};S.started={};S.ov={};S.og={};S.used=[];
+ S.bank=0;S.teams.forEach(t=>t.s=0);S.gpts={};S.played={};S.started={};S.ov={};S.og={};S.used=[];
  ['sv','fr'].forEach(k=>{S[k]=Object.assign(S[k]||{},{k:0,R:null,used:{},pts:[],cat:{},mod:{},fin:null})});
  (S.sv.players||[]).forEach(p=>{p.pts=0});
  const M=S.mods||{};Object.keys(M).forEach(k=>{const v=M[k];
@@ -3100,7 +3100,7 @@ const resetEvening=()=>{
  try{bzAll()}catch(e){}
  try{salute(6)}catch(e){}
 };
-$('#reset').onclick=()=>open(`<h3>Начать вечер с нуля?</h3><p>Обнулятся очки и итоги всех игр, отметки «сыграно», огоньки (вернутся к стартовым ${DEF.bank}), открытые поздравления, подарки и предсказания. Игроки, подключённые телефоны и загруженные песни и фото останутся.</p><div class="tools"><button class="btn" id="rsy">Да, обнулить</button><button class="btn o" id="rsn">Отмена</button></div>`);
+$('#reset').onclick=()=>open(`<h3>Начать вечер с нуля?</h3><p>Обнулятся очки и итоги всех игр, отметки «сыграно», огоньки (станет 0), открытые поздравления, подарки и предсказания. Игроки, подключённые телефоны и загруженные песни и фото останутся.</p><div class="tools"><button class="btn" id="rsy">Да, обнулить</button><button class="btn o" id="rsn">Отмена</button></div>`);
 $('#mb').addEventListener('click',e=>{if(e.target.id==='rsn')close();if(e.target.id==='rsy'){resetEvening();close()}
  if(e.target.id==='plY'){playedYes(e.target.dataset.g);close()}if(e.target.id==='plN')close()});
 
