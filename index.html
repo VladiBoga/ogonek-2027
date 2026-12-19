@@ -3282,12 +3282,12 @@ const bzAll=()=>{Object.values(BZ.conns).forEach(bzSend);scR();if($('#avaScr'))b
 const bzStart=()=>{if(BZ.peer||!phonesOK)return;BZ.status='Подключаемся к серверу…';bzRender();
  const P=BZ.peer=new Peer(S.sv.room,PCFG());
  P.on('open',()=>{BZ.status='';bzRender()});
- if(!BZ.rl&&window.OGRelay){const RC={};const drop=c=>{if(RC[c.src]!==c)return;delete RC[c.src];c.open=false;if(c.pid&&BZ.conns[c.pid]===c)delete BZ.conns[c.pid];bzRender();scR()};
+ if(!BZ.rl&&window.OGRelay)try{const RC={};const drop=c=>{if(RC[c.src]!==c)return;delete RC[c.src];c.open=false;if(c.pid&&BZ.conns[c.pid]===c)delete BZ.conns[c.pid];bzRender();scR()};
   BZ.rl=OGRelay(S.sv.room+'-r',(src,d)=>{let c=RC[src];if(!c){c=RC[src]={open:true,relay:1,src,send:x=>BZ.rl.send(src,x),close:()=>drop(c)}}c.seen=Date.now();
    if(d&&d.t==='bye'){drop(c);return}if(d&&d.t==='ping')return;
    if(d&&d.t==='hello'&&/^Телефон (подключается|пытался)/.test(BZ.status)){BZ.status='';bzRender()}
    bzData(c,d)});
-  setInterval(()=>{const now=Date.now();Object.values(RC).forEach(c=>{if(now-c.seen>20000)drop(c)})},5000)}
+  setInterval(()=>{const now=Date.now();Object.values(RC).forEach(c=>{if(now-c.seen>20000)drop(c)})},5000)}catch(e){console.error('relay',e)}
  P.on('connection',c=>{BZ.status='Телефон подключается…';bzRender();setTimeout(()=>{if(BZ.status==='Телефон подключается…'&&!c.open){BZ.status='Телефон пытался подключиться, но связь не установилась';bzRender()}},20000);c.on('open',()=>{if(/^Телефон (подключается|пытался)/.test(BZ.status)){BZ.status='';bzRender()}});setTimeout(()=>{const pc=c.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',()=>{if(pc.iceConnectionState==='failed'){BZ.status='Телефон пытался подключиться, но связь не установилась';bzRender()}else if(pc.iceConnectionState==='connected'&&/^Телефон пытался/.test(BZ.status)){BZ.status='';bzRender()}})},0);c.on('data',d=>bzData(c,d));c.on('close',()=>{if(c.pid&&BZ.conns[c.pid]===c)delete BZ.conns[c.pid];bzRender();scR()})});
  P.on('disconnected',()=>{BZ.status='Связь с сервером потеряна, переподключаемся…';bzRender();setTimeout(()=>{try{P.reconnect()}catch(e){}},2000)});
  P.on('error',e=>{if(e.type==='unavailable-id'){BZ.status='Комната ещё занята прошлой сессией, ждём…';bzRender();P.destroy();BZ.peer=null;setTimeout(bzStart,4000)}else if(e.type!=='peer-unavailable'){BZ.status='Ошибка связи: '+e.type;bzRender()}})};
@@ -4538,19 +4538,35 @@ OG.register('stp',{start(){intro()}});
 </script>
 <script>/* Серверы для связи телефона с компьютером: STUN, а если напрямую не выходит, ретранслятор TURN (Open Relay). Без TURN телефон на части сетей не может достучаться до компьютера */
 window.OG_ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},{urls:"stun:stun.cloudflare.com:3478"},{urls:["turn:staticauth.openrelay.metered.ca:80","turn:staticauth.openrelay.metered.ca:80?transport=tcp","turn:staticauth.openrelay.metered.ca:443","turns:staticauth.openrelay.metered.ca:443?transport=tcp"],username:"1803859200:ogonek",credential:"DSq4nbitCX04Wy6n4DTF3R+71gQ="}];</script>
-<script>/* Запасной канал: если прямое соединение телефона с компьютером не устанавливается (WebRTC), сообщения идут через тот же сервер PeerJS по WebSocket */
-window.OGRelay=function(id,onMsg,onState){let ws=null,hb=null,closed=false;const tok=Math.random().toString(36).slice(2);
- const ph=new URLSearchParams(location.search).get('ph');let host='0.peerjs.com',port=443;if(ph){const a=ph.split(':');host=a[0];port=+a[1]||443}
- const sec=!/^(localhost|127\.)/.test(host);
- const open=()=>{if(closed)return;try{ws=new WebSocket((sec?'wss://':'ws://')+host+':'+port+'/peerjs?key=peerjs&id='+encodeURIComponent(id)+'&token='+tok+'&version=1.5.4')}catch(e){setTimeout(open,3000);return}
-  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m)return;
-   if(m.type==='OPEN')onState&&onState('open');else if(m.type==='ID-TAKEN')onState&&onState('taken');
-   else if(m.type==='CANDIDATE'&&m.payload&&m.payload.og)onMsg(m.src,m.payload.d);else if(m.type==='EXPIRE')onState&&onState('expire',m.src)};
-  ws.onclose=()=>{clearInterval(hb);onState&&onState('closed');if(!closed)setTimeout(open,2000)};
-  clearInterval(hb);hb=setInterval(()=>{try{ws&&ws.readyState===1&&ws.send('{"type":"HEARTBEAT"}')}catch(e){}},5000)};
- open();
- return {send(dst,d){try{if(ws&&ws.readyState===1){ws.send(JSON.stringify({type:'CANDIDATE',dst,payload:{og:1,d}}));return true}}catch(e){}return false},
-  close(){closed=true;clearInterval(hb);try{ws&&ws.close()}catch(e){}},get up(){return !!ws&&ws.readyState===1}}};</script>
+<script>/* Запасной канал связи телефона с компьютером. Если прямое соединение (WebRTC) не открылось, сообщения идут через публичные MQTT-серверы по WebSocket.
+   Подключаемся сразу к нескольким серверам и шлём через все, повторы отсекаем по номеру сообщения. */
+window.OGRelay=function(id,onMsg,onState){
+ const BR=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+ const T=x=>'ogonek27/'+x,enc=new TextEncoder(),dec=new TextDecoder();let closed=false,seq=0;const last={};const cs=[];
+ const vl=n=>{const a=[];do{let b=n%128;n=Math.floor(n/128);if(n>0)b|=128;a.push(b)}while(n>0);return a};
+ const st=s=>{const b=enc.encode(s);return [b.length>>8,b.length&255,...b]};
+ const pk=(h,body)=>{const v=vl(body.length),u=new Uint8Array(1+v.length+body.length);u[0]=h;u.set(v,1);u.set(body,1+v.length);return u};
+ const upN=()=>cs.filter(c=>c.up).length;
+ const mk=url=>{const c={url,up:false,ws:null,buf:new Uint8Array(0),ka:null};
+  const open=()=>{if(closed)return;c.up=false;c.buf=new Uint8Array(0);
+   try{c.ws=new WebSocket(url,['mqtt'])}catch(e){setTimeout(open,4000);return}
+   c.ws.binaryType='arraybuffer';
+   c.ws.onopen=()=>{c.ws.send(pk(0x10,[...st('MQTT'),4,2,0,60,...st('og'+id.replace(/[^A-Za-z0-9]/g,'').slice(-16)+Math.random().toString(36).slice(2,8))]))};
+   c.ws.onmessage=e=>{const n=new Uint8Array(e.data),b=new Uint8Array(c.buf.length+n.length);b.set(c.buf);b.set(n,c.buf.length);c.buf=b;
+    for(;;){const B=c.buf;if(B.length<2)break;let m=1,len=0,i=1,x;do{if(i>=B.length)return;x=B[i++];len+=(x&127)*m;m*=128}while(x&128);if(B.length<i+len)break;
+     const t=B[0]>>4,p=B.subarray(i,i+len);c.buf=B.slice(i+len);
+     if(t===2){if(p[1]!==0){try{c.ws.close()}catch(_){}return}c.ws.send(pk(0x82,[0,1,...st(T(id)),0]))}
+     else if(t===9){c.up=true;clearInterval(c.ka);c.ka=setInterval(()=>{try{c.ws.readyState===1&&c.ws.send(new Uint8Array([0xC0,0]))}catch(_){}},25000);onState&&onState('open',upN())}
+     else if(t===3){const tl=(p[0]<<8)|p[1],q=(B[0]>>1)&3;const body=p.subarray(2+tl+(q?2:0));let o;try{o=JSON.parse(dec.decode(body))}catch(_){continue}
+      if(!o||!o.s||typeof o.n!=='number')continue;if(last[o.s]!=null&&o.n<=last[o.s]&&o.n>last[o.s]-100000)continue;last[o.s]=o.n;onMsg(o.s,o.d)}}};
+   c.ws.onclose=()=>{const was=c.up;c.up=false;clearInterval(c.ka);if(was)onState&&onState(upN()?'open':'closed',upN());if(!closed)setTimeout(open,3000)};
+   c.ws.onerror=()=>{}};
+  open();return c};
+ BR.forEach(u=>cs.push(mk(u)));
+ const base=Date.now()%1e9;
+ return {send(dst,d){const n=base+(++seq);const body=enc.encode(JSON.stringify({s:id,n,d}));const pl=[...st(T(dst))];let ok=false;
+   cs.forEach(c=>{if(c.up){try{const u=new Uint8Array(pl.length+body.length);u.set(pl);u.set(body,pl.length);c.ws.send(pk(0x30,u));ok=true}catch(_){}}});return ok},
+  close(){closed=true;cs.forEach(c=>{clearInterval(c.ka);try{c.ws&&c.ws.close()}catch(_){}})},get up(){return upN()>0},get n(){return upN()}}};</script>
 <script>/* Самопроверка связи для отладки: index.html?selftest=2 открывает на компьютере тестовые «телефоны» во встроенных окнах */
 (()=>{const q=new URLSearchParams(location.search),n=Math.min(4,+q.get('selftest')||0);if(!n||q.get('join'))return;
  addEventListener('load',()=>setTimeout(()=>{let room='';try{room=JSON.parse(localStorage.getItem('ogonek27')).sv.room}catch(e){}if(!room)return;
@@ -4862,7 +4878,7 @@ if(room){
    st=>{if(st==='open'){RCONN.open=true;if(joined){try{RCONN.send({t:'hello',pid,name,force:hf});hf=false}catch(e){}}else roster();if(!RCONN.got)dg('h','ждём ответа компьютера…')}
     else if(st==='closed'){RCONN.open=false;dg('h','переподключаемся к серверу…')}
     else if(st==='expire'){dg('h','компьютер не отвечает');net('Компьютер не отвечает. Проверьте, что на компьютере открыта вкладка с огоньком и нажата кнопка «Подключить телефоны».')}});
-  setInterval(()=>{if(RCONN.open){try{RCONN.send(joined?{t:'ping'}:{t:'roster',pid})}catch(e){}}},5000);
+  setInterval(()=>{if(RCONN.open){try{RCONN.send(joined?(RCONN.got?{t:'ping'}:{t:'hello',pid,name}):{t:'roster',pid})}catch(e){}}},5000);
   /* если телефон уже выбрал имя, сразу здороваемся, когда канал готов */
   };
  addEventListener('pagehide',()=>{try{rl&&RCONN.open&&RCONN.send({t:'bye'})}catch(e){}});
