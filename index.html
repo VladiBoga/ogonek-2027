@@ -3272,7 +3272,7 @@ const nmEq=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLo
 const pnm=p=>p.nick||p.name;
 const pav=(p,big)=>`<span class="av${big?' big':''}" style="background:${p.ava!=null&&ANI[p.ava]?ANI[p.ava][1]:'#6b5a3a'}">${p.ava!=null&&ANI[p.ava]?ANI[p.ava][0]:'?'}</span>`;
 const pn=p=>pav(p)+esc(pnm(p));
-const PCFG=()=>{const h=new URLSearchParams(location.search).get('ph');if(!h)return {debug:0};const [host,port]=h.split(':');return {debug:0,host,port:+port||443,path:'/',secure:!/^(localhost|127\.)/.test(host)}};
+const PCFG=()=>{const o=PCFG0();o.config={iceServers:window.OG_ICE||[]};return o};const PCFG0=()=>{const h=new URLSearchParams(location.search).get('ph');if(!h)return {debug:0};const [host,port]=h.split(':');return {debug:0,host,port:+port||443,path:'/',secure:!/^(localhost|127\.)/.test(host)}};
 const BZ={peer:null,conns:{},phase:'idle',q:0,winner:null,blocked:{},title:'',val:0,armT:null,status:''};
 const phonesOK=(()=>{try{return !new URLSearchParams(location.search).get('join')&&window.top===window.self&&'RTCPeerConnection' in window&&typeof Peer!=='undefined'}catch(e){return false}})();
 const pl=pid=>S.sv.players.find(p=>p.pid===pid);
@@ -4530,6 +4530,8 @@ OG.register('stp',{start(){intro()}});
 
 }catch(e){console.error("module stp.js",e)}
 </script>
+<script>/* Серверы для связи телефона с компьютером: STUN, а если напрямую не выходит, ретранслятор TURN (Open Relay). Без TURN телефон на части сетей не может достучаться до компьютера */
+window.OG_ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},{urls:"stun:stun.cloudflare.com:3478"},{urls:["turn:staticauth.openrelay.metered.ca:80","turn:staticauth.openrelay.metered.ca:80?transport=tcp","turn:staticauth.openrelay.metered.ca:443","turns:staticauth.openrelay.metered.ca:443?transport=tcp"],username:"1803859200:ogonek",credential:"DSq4nbitCX04Wy6n4DTF3R+71gQ="}];</script>
 <script>/* player.js */
 try{
 {
@@ -4604,7 +4606,7 @@ if(room){
   <input id="nk" maxlength="20" placeholder="Ваш ник"><button class="btn" id="ok" style="font-size:20px;min-height:56px;padding:12px 34px">Готово</button><div class="net" id="net"></div>`;
   const nk=el.querySelector('#nk');nk.value=state.nick||name;
   el.querySelector('#ag').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||b.classList.contains('tk'))return;sel=+b.dataset.a;send({t:'profile',a:sel,nick:nk.value,ready:false});mark()};
-  el.querySelector('#ok').onclick=()=>{if(sel==null){el.querySelector('#net').textContent='Сначала выберите зверя';return}pickReq=false;send({t:'profile',a:sel,nick:nk.value||name,ready:true});el.querySelector('#net').textContent='Отправляем…'};
+  el.querySelector('#ok').onclick=()=>{if(sel==null){el.querySelector('#net').textContent='Сначала выберите зверя';return}pickReq=false;send({t:'profile',a:sel,nick:nk.value||name,ready:true});el.querySelector('#net').textContent=conn&&conn.open?'Отправляем…':'Нет связи с компьютером, подключаемся…'};
   if(state.stage!=='avatar'){const bk=document.createElement('button');bk.className='btn o s';bk.textContent='Назад';bk.onclick=()=>{pickReq=false;render()};el.appendChild(bk)}
   mark()};
  const mark=()=>{const g=el.querySelector('#ag');if(!g)return;const tk=state.taken||[];if(sel!=null&&tk.includes(sel)&&state.ava!==sel)sel=null;
@@ -4807,18 +4809,20 @@ if(room){
   else if(state.fin&&!state.fin.can){b.textContent='Финал';m.textContent='В финале играют участники с очками больше нуля. Болеем!'}
   else if(state.stage==='lobby'||!state.stage){b.textContent='Ждём';m.textContent='Вы в игре! Ждём, пока подключатся все'}
   else{b.textContent='Ждём';m.textContent='Ждём следующий вопрос'}};
- let retry=null;
+ let retry=null,wdT=null;
  const net=t=>{const n=el.querySelector('#net');if(n)n.textContent=t};
  const connect=()=>{clearTimeout(retry);if(typeof Peer==='undefined'){net('Нет связи: откройте ссылку из QR ещё раз');return}
-  if(!peer||peer.destroyed){const ph=new URLSearchParams(location.search).get('ph');let o={debug:0};if(ph){const [h,pt]=ph.split(':');o={debug:0,host:h,port:+pt||443,path:'/',secure:!/^(localhost|127\.)/.test(h)}}peer=new Peer(o);peer.on('error',e=>{net(e.type==='peer-unavailable'?'Ведущий ещё не открыл игру, пробуем снова…':'Связь: '+e.type);retry=setTimeout(connect,3000)});peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
-  const go=()=>{conn=peer.connect(room,{reliable:true});
-   conn.on('open',()=>{net('');if(joined){conn.send({t:'hello',pid,name,force:hf});hf=false}else roster()});
+  if(!peer||peer.destroyed){const ph=new URLSearchParams(location.search).get('ph');let o={debug:0};if(ph){const [h,pt]=ph.split(':');o={debug:0,host:h,port:+pt||443,path:'/',secure:!/^(localhost|127\.)/.test(h)}}o.config={iceServers:window.OG_ICE||[]};peer=new Peer(o);peer.on('error',e=>{net(e.type==='peer-unavailable'?'Ведущий ещё не открыл игру, пробуем снова…':'Связь: '+e.type);retry=setTimeout(connect,3000)});peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
+  const go=()=>{try{conn&&!conn.open&&conn.close()}catch(e){}conn=peer.connect(room,{reliable:true});const my=conn;
+   clearTimeout(wdT);wdT=setTimeout(()=>{if(my!==conn||my.open)return;net('Не получается связаться с компьютером, пробуем ещё… Подключите телефон к тому же Wi‑Fi, что и компьютер, и не закрывайте на компьютере вкладку с игрой.');try{my.close()}catch(e){}retry=setTimeout(connect,500)},15000);
+   conn.on('open',()=>{clearTimeout(wdT);net('');if(joined){conn.send({t:'hello',pid,name,force:hf});hf=false}else roster()});
    conn.on('data',d=>{if(!d)return;
     if(d.t==='roster'){taken=d.taken||[];if(mode==='who')whoUpd();return}
     if(d.t==='taken'){if(!tkOf(d.name))taken.push({n:d.name,on:true});whoMsg='';ask();conf=d.name;whoUpd();try{conn.send({t:'roster',pid})}catch(e){}return}
     if(d.t==='kicked'){whoMsg='Имя «'+d.name+'» выбрали на другом телефоне. Выберите себя ещё раз.';state={phase:'idle'};ask();return}
     if(d.t==='state'&&joined){if(d.q!==state.q||d.phase!=='open')sent=false;state=d;render()}});
-   conn.on('close',()=>{net('Связь прервалась, переподключаемся…');retry=setTimeout(connect,2000)})};
+   conn.on('close',()=>{if(my!==conn)return;net('Связь прервалась, переподключаемся…');clearTimeout(retry);retry=setTimeout(connect,2000)});
+   conn.on('error',()=>{if(my!==conn)return;net('Связь с компьютером не установилась, пробуем снова…');clearTimeout(retry);retry=setTimeout(connect,2000)})};
   if(peer.open)go();else peer.once('open',go)};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!conn||!conn.open))connect()});
  ask();connect();
