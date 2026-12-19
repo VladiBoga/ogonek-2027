@@ -4411,12 +4411,16 @@ const intro=()=>{stopT();load();scr='intro';const b=OG.show('Стань пред
  b.innerHTML=`<div class="qv" id="spRoot"><div class="qbig">Стань предметом</div>
  <p class="qtext" style="font-size:clamp(20px,2vw,30px);font-weight:600">Игрок выходит на сцену и жмёт «Готов» на телефоне. Экран отсчитывает 3‑2‑1 и показывает предмет, а у игрока ${SEC1} секунд, чтобы стать этим предметом: телом, руками, лицом и звуком. Остальные ставят на телефонах от 1 до 3 сердечек, себе ставить нельзя. Во втором раунде блиц: три предмета подряд, по ${SEC2} секунды на каждый. Кто соберёт больше сердечек, тот «Лучший предмет вечера».</p>
  <p class="hint">Смешнее, если ведущий в этот момент держит перед игроком настоящую вещь: ножницы, фен, венчик, пульт. Предметов в игре: ${D.length}, ещё не попадались: ${freshLeft()}. На игру уходит по 4 предмета на человека.${inGame?` Идёт игра: раунд ${g.r}, ход ${g.k+1} из ${turns()}.`:''}</p>
- ${P.length<2?'<p class="chint" style="color:var(--pink);font-weight:800;font-size:22px">Нужно хотя бы двое: подключите телефоны кнопкой «Телефоны и QR» вверху</p>':''}
+ <p class="hint" id="spWho"></p><p class="chint" id="spNeed" style="color:var(--pink);font-weight:800;font-size:22px">Нужно хотя бы двое: подключите телефоны кнопкой «Телефоны и QR» вверху</p>
  <div class="tools"><button class="btn" id="spGo">${inGame?'Начать новую игру':'Начать игру'}</button>${inGame?'<button class="btn o" id="spCont">Продолжить</button>':''}</div>
  <p class="spcr">Картинки: Twemoji (CC BY 4.0), фен, венчик, удлинитель и ещё 14 рисунков сделаны для огонька.</p></div>`;
  b.querySelector('#spGo').onclick=()=>{const P=parts();if(P.length<2){intro();return}OG.resetPoints();OG.started();
   g={id:Math.random().toString(36).slice(2,8),order:shuffle(P.map(o=>o.k)).slice(0,MAXP),r:1,k:0,hs:{},best:{},seen:[]};newTurn();keep();show()};
  const c=b.querySelector('#spCont');if(c)c.onclick=show;
+ /* список участников обновляется сам, когда подключаются телефоны */
+ let last='';const who=()=>{if(scr!=='intro'||!root()){stopT();return}const P=parts(),k=P.map(o=>o.k+o.t.n).join(',');if(k===last)return;last=k;
+  const w=b.querySelector('#spWho'),n=b.querySelector('#spNeed');if(w)w.innerHTML=P.length?'Участвуют: '+P.map(o=>nm(o.t)).join(', '):'';if(n)n.hidden=P.length>=2;OG.sync()};
+ who();tk=setInterval(who,700);
  OG.sync()};
 
 /* Экран хода */
