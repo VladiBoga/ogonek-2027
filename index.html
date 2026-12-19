@@ -2919,7 +2919,7 @@ const G=[
 {t:'21:30',n:'Угадай фильм по эмодзи',d:'Сюжеты фильмов, зашифрованные эмодзи, на табло как в Твояке: шесть групп, кнопки на телефонах, «Кот в мешке» и модификаторы.',f:'Каждый за себя или пары',m:'30 мин',r:'+15 огоньков за игру',st:'ready',play:'fr'},
 {t:'22:00',n:'Pinoneone',d:'Настоящие карточки товаров с Pinduoduo в дословном переводе. Угадайте, что на самом деле продаётся.',f:'Команды',m:'20 мин',r:'+15 огоньков за игру',st:'ready',play:'pdd'},
 {t:'22:30',n:'Угадай мелодию',d:'Песня звучит 2 секунды — 100 баллов. Не узнали? 5 с — 80, 10 с — 50, 15 с — 20. Ещё есть раунды задом наперёд, бурундук, мэшап и блиц.',f:'Пары или по одному',m:'30 мин',r:'+15 огоньков за игру',st:'ready',play:'song'},
-{t:'23:00',n:'Полка подозреваемых',d:'Детские фото вперемешку: найдите загаданного человека. Для взрослых снимков раунд «Зум»: фото открывается с сильного приближения и медленно отъезжает.',f:'Команды',m:'20 мин',r:'+15 огоньков за игру',st:'wait',play:'photo'},
+{t:'23:00',n:'Полка подозреваемых',d:'Детские фото вперемешку: найдите загаданного человека. Для взрослых снимков раунд «Зум»: фото открывается с сильного приближения и медленно отъезжает.',f:'Команды',m:'20 мин',r:'+15 огоньков за игру',st:'ready',play:'photo'},
 {t:'00:00',n:'Бой курантов',mid:1},
 {t:'00:10',n:'Итоги Стикермена',d:'Считаем, у кого осталось меньше всего своих стикеров. За сыгранную игру — +15 огоньков в общий банк и салют.',f:'Все',m:'10 мин',r:'+15 огоньков за игру',st:'ready',res:1,id:'stk'},
 {t:'00:30',n:'Да здравствует переводчик!',d:'Знакомые строки прогнали через экзотический язык и обратно. Угадайте оригинал.',f:'Кто первый',m:'15 мин',r:'+15 огоньков за игру',st:'ready',play:'trans'},
@@ -3818,7 +3818,7 @@ try{
 .ph-grid{flex:1;min-height:0;width:100%;display:grid;gap:12px;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),minmax(0,1fr))}
 @media(max-width:600px){.ph-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:none;grid-auto-rows:34vw;overflow:auto}}
 .ph-cell{position:relative;overflow:hidden;border-radius:12px;border:4px solid var(--line);cursor:pointer;background:var(--bg3);min-height:0;transition:filter .4s,opacity .4s,border-color .3s}
-.ph-cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.ph-cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 .ph-num{position:absolute;left:8px;top:4px;font:400 clamp(30px,5.5vh,64px)/1 Playfair Display,cursive;color:#fff;text-shadow:0 2px 6px #000,0 0 3px #000;z-index:2}
 .ph-cap{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;text-align:center;font:800 clamp(18px,3.4vh,38px) Manrope,sans-serif;background:rgba(0,0,0,.72);color:var(--ink);z-index:2}
 .ph-cell.dim img{filter:grayscale(1) brightness(.4);opacity:.7}
@@ -3920,7 +3920,7 @@ try{
         const mine = person.items[Math.random() * person.items.length | 0];
         const cells = shuffle([{ p: mine, ok: true, name: person.name }, ...others.map(o => ({ p: o.items[Math.random() * o.items.length | 0], ok: false, name: o.name }))]);
         cur = { person, cells };
-        const n = cells.length, c = n <= 4 ? 2 : 3;
+        const n = cells.length, c = n <= 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : 3;
         grid.style.setProperty('--c', c); grid.style.setProperty('--r', Math.ceil(n / c));
         grid.textContent = ''; note.textContent = ''; title.textContent = `Где здесь ${person.name}?`;
         cells.forEach((cl, i) => {
