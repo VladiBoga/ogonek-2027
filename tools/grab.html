@@ -31,11 +31,18 @@ function pex(){const ids=P.get('pex').split(',');const W=P.get('pw')||900;
   d.innerHTML=`<i style="background-image:url('https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${W}')"></i>`;g.appendChild(d)});
  t.textContent='';return Promise.resolve()}
 
+
+function crop(){const L=P.get('crop').split(';');const CW=+P.get('cw')||632,CH=+P.get('ch')||474;g.style.gridTemplateColumns=`repeat(${cols},${CW}px)`;
+ L.forEach((e,i)=>{const [id,sx,sy,sw,sh]=e.split(':');const c=document.createElement('canvas');c.width=CW;c.height=CH;c.style.display='block';g.appendChild(c);
+  const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;c.getContext('2d').drawImage(im,sx*W,sy*H,sw*W,sh*H,0,0,CW,CH)};
+  im.src=`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${P.get('pw')||1600}`});
+ t.textContent='';return Promise.resolve()}
+
 async function uns(){const q=P.get('u'),pg=P.get('page')||1;
  const r=await (await fetch(`https://unsplash.com/napi/search/photos?query=${encodeURIComponent(q)}&per_page=${P.get('n')||30}&page=${pg}`)).json();
  const L=[];(r.results||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='c';d.style.height=h+'px';
   const prem=x.premium||x.plus||(x.urls.regular||'').includes('plus.unsplash');
   d.innerHTML=`<img src="${x.urls.small}"><b>${i+1}${prem?'+':''}</b>`;g.appendChild(d);L.push(`${i+1}|${x.id}|${prem?'PLUS':''}|${(x.user||{}).name||''}`)});
  t.textContent=L.join('\n')+`\ntotal ${r.total}`}
-(P.get('pex')?pex():P.get('u')?uns():run()).catch(e=>t.textContent='ERR '+e);
+(P.get('crop')?crop():P.get('pex')?pex():P.get('u')?uns():run()).catch(e=>t.textContent='ERR '+e);
 </script>
