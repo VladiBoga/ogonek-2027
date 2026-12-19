@@ -3086,8 +3086,22 @@ addEventListener('keydown',e=>{
   k==='g'?togG():togT();
 });
 })();
-$('#reset').onclick=()=>open(`<h3>Начать вечер с нуля?</h3><p>Банк, счёт команд, открытые поздравления и подарки обнулятся. Имена и названия команд останутся.</p><div class="tools"><button class="btn" id="rsy">Да, обнулить</button><button class="btn o" id="rsn">Отмена</button></div>`);
-$('#mb').addEventListener('click',e=>{if(e.target.id==='rsn')close();if(e.target.id==='rsy'){S.bank=0;S.teams.forEach(t=>t.s=0);S.gpts={};S.played={};S.started={};S.ov={};S.og={};S.used=[];S.sv=JSON.parse(JSON.stringify(SV0));save();bank();drawTeams();drawV();drawG();drawProg();close()}
+/* «Начать вечер с нуля»: очки, итоги и прогресс всех игр, огоньки, поздравления, подарки. Игроки, телефоны (комната QR), песни и фото остаются. */
+const resetEvening=()=>{
+ S.bank=DEF.bank;S.teams.forEach(t=>t.s=0);S.gpts={};S.played={};S.started={};S.ov={};S.og={};S.used=[];
+ ['sv','fr'].forEach(k=>{S[k]=Object.assign(S[k]||{},{k:0,R:null,used:{},pts:[],cat:{},mod:{},fin:null})});
+ (S.sv.players||[]).forEach(p=>{p.pts=0});
+ const M=S.mods||{};Object.keys(M).forEach(k=>{const v=M[k];
+  if(/-game$/.test(k))M[k]=null;
+  else if(/^deck-/.test(k)&&v&&Array.isArray(v.order)){const n=Math.min(+v.pos||0,v.order.length);M[k]={order:v.order.slice(n).concat(shuf(v.order.slice(0,n))),pos:0}}});
+ try{WFX.k={};WFX.g={};BZ.phase='idle';BZ.winner=null;BZ.blocked={};BZ.title='';clearTimeout(BZ.armT)}catch(e){}
+ save();bank();drawTeams();drawV();drawG();drawProg();
+ try{if(GK==='sv'||GK==='fr')Z=S[GK]}catch(e){}
+ try{bzAll()}catch(e){}
+ try{salute(6)}catch(e){}
+};
+$('#reset').onclick=()=>open(`<h3>Начать вечер с нуля?</h3><p>Обнулятся очки и итоги всех игр, отметки «сыграно», огоньки (вернутся к стартовым ${DEF.bank}), открытые поздравления, подарки и предсказания. Игроки, подключённые телефоны и загруженные песни и фото останутся.</p><div class="tools"><button class="btn" id="rsy">Да, обнулить</button><button class="btn o" id="rsn">Отмена</button></div>`);
+$('#mb').addEventListener('click',e=>{if(e.target.id==='rsn')close();if(e.target.id==='rsy'){resetEvening();close()}
  if(e.target.id==='plY'){playedYes(e.target.dataset.g);close()}if(e.target.id==='plN')close()});
 
 
