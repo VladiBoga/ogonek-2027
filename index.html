@@ -3282,12 +3282,12 @@ const bzAll=()=>{Object.values(BZ.conns).forEach(bzSend);scR();if($('#avaScr'))b
 const bzStart=()=>{if(BZ.peer||!phonesOK)return;BZ.status='Подключаемся к серверу…';bzRender();
  const P=BZ.peer=new Peer(S.sv.room,PCFG());
  P.on('open',()=>{BZ.status='';bzRender()});
- if(!BZ.rl&&window.OGRelay)try{const RC={};const drop=c=>{if(RC[c.src]!==c)return;delete RC[c.src];c.open=false;if(c.pid&&BZ.conns[c.pid]===c)delete BZ.conns[c.pid];bzRender();scR()};
+ const bzRelay=()=>{if(BZ.rl)return;if(!window.OGRelay){setTimeout(bzRelay,300);return}try{const RC={};const drop=c=>{if(RC[c.src]!==c)return;delete RC[c.src];c.open=false;if(c.pid&&BZ.conns[c.pid]===c)delete BZ.conns[c.pid];bzRender();scR()};
   BZ.rl=OGRelay(S.sv.room+'-r',(src,d)=>{let c=RC[src];if(!c){c=RC[src]={open:true,relay:1,src,send:x=>BZ.rl.send(src,x),close:()=>drop(c)}}c.seen=Date.now();
    if(d&&d.t==='bye'){drop(c);return}if(d&&d.t==='ping')return;
    if(d&&d.t==='hello'&&/^Телефон (подключается|пытался)/.test(BZ.status)){BZ.status='';bzRender()}
    bzData(c,d)});
-  setInterval(()=>{const now=Date.now();Object.values(RC).forEach(c=>{if(now-c.seen>20000)drop(c)})},5000)}catch(e){console.error('relay',e)}
+  setInterval(()=>{const now=Date.now();Object.values(RC).forEach(c=>{if(now-c.seen>20000)drop(c)})},5000)}catch(e){console.error('relay',e)}};bzRelay();
  P.on('connection',c=>{BZ.status='Телефон подключается…';bzRender();setTimeout(()=>{if(BZ.status==='Телефон подключается…'&&!c.open){BZ.status='Телефон пытался подключиться, но связь не установилась';bzRender()}},20000);c.on('open',()=>{if(/^Телефон (подключается|пытался)/.test(BZ.status)){BZ.status='';bzRender()}});setTimeout(()=>{const pc=c.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',()=>{if(pc.iceConnectionState==='failed'){BZ.status='Телефон пытался подключиться, но связь не установилась';bzRender()}else if(pc.iceConnectionState==='connected'&&/^Телефон пытался/.test(BZ.status)){BZ.status='';bzRender()}})},0);c.on('data',d=>bzData(c,d));c.on('close',()=>{if(c.pid&&BZ.conns[c.pid]===c)delete BZ.conns[c.pid];bzRender();scR()})});
  P.on('disconnected',()=>{BZ.status='Связь с сервером потеряна, переподключаемся…';bzRender();setTimeout(()=>{try{P.reconnect()}catch(e){}},2000)});
  P.on('error',e=>{if(e.type==='unavailable-id'){BZ.status='Комната ещё занята прошлой сессией, ждём…';bzRender();P.destroy();BZ.peer=null;setTimeout(bzStart,4000)}else if(e.type!=='peer-unavailable'){BZ.status='Ошибка связи: '+e.type;bzRender()}})};
