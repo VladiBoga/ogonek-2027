@@ -4577,8 +4577,12 @@ window.OGRelay=function(id,onMsg,onState){
 (()=>{if(!new URLSearchParams(location.search).get('wstest'))return;addEventListener('load',()=>{const box=document.createElement('pre');box.id='wst';box.style.cssText='position:fixed;left:8px;top:8px;z-index:99999;background:#000c;color:#9f9;font:12px monospace;padding:8px;max-width:90vw;max-height:80vh;overflow:auto;white-space:pre-wrap';document.body.appendChild(box);
  const log=t=>{box.textContent+=t+'\n'};const id='wt'+Math.random().toString(36).slice(2,8),id2=id+'b',tok=Math.random().toString(36).slice(2);
  const pj=(me,cb)=>{const w=new WebSocket('wss://0.peerjs.com:443/peerjs?key=peerjs&id='+me+'&token='+tok+me);w.onopen=()=>log('peerjs '+me+' ws open');w.onmessage=e=>{log('peerjs '+me+' <- '+String(e.data).slice(0,120));cb&&cb(w,e)};w.onclose=e=>log('peerjs '+me+' close '+e.code+' '+e.reason);w.onerror=()=>log('peerjs '+me+' error');return w};
- const a=pj(id),b=pj(id2);setTimeout(()=>{try{a.send(JSON.stringify({type:'CANDIDATE',dst:id2,payload:{og:1,d:{hi:1}}}));log('sent CANDIDATE a->b')}catch(e){log('send err '+e)}},2500);
- setInterval(()=>{[a,b].forEach(w=>{try{w.readyState===1&&w.send('{"type":"HEARTBEAT"}')}catch(e){}})},5000);
+ const V=[['C-plain',{type:'CANDIDATE',payload:{og:1,d:{hi:1}}}],
+  ['C-like',{type:'CANDIDATE',payload:{candidate:{candidate:'',sdpMid:'0',sdpMLineIndex:0},type:'data',connectionId:'dc_og1',og:1,d:{hi:2}}}],
+  ['O-like',{type:'OFFER',payload:{sdp:{type:'offer',sdp:'v=0'},type:'data',connectionId:'dc_og2',label:'x',reliable:true,serialization:'json',metadata:{og:1,d:{hi:3}}}}],
+  ['A-like',{type:'ANSWER',payload:{sdp:{type:'answer',sdp:'v=0'},type:'data',connectionId:'dc_og3',og:1,d:{hi:4}}}]];
+ V.forEach(([nm,m],k)=>{const x=id+'x'+k,y=id+'y'+k;const A=pj(x),B=pj(y);setTimeout(()=>{try{A.send(JSON.stringify(Object.assign({dst:y},m)));log(nm+' sent '+x+'->'+y)}catch(e){log(nm+' err '+e)}},2500+k*300);
+  setInterval(()=>{[A,B].forEach(w=>{try{w.readyState===1&&w.send('{"type":"HEARTBEAT"}')}catch(e){}})},5000)});
  ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'].forEach(u=>{try{const w=new WebSocket(u,['mqtt']);w.onopen=()=>{log('OPEN '+u);w.close()};w.onerror=()=>log('ERR '+u);w.onclose=e=>log('close '+u+' '+e.code)}catch(e){log('throw '+u)}});
 })})();</script>
 <script>/* player.js */
