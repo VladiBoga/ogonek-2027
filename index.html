@@ -3291,7 +3291,7 @@ const BZ={peer:null,conns:{},phase:'idle',q:0,winner:null,blocked:{},title:'',va
 const phonesOK=(()=>{try{return !new URLSearchParams(location.search).get('join')&&window.top===window.self&&'RTCPeerConnection' in window&&typeof Peer!=='undefined'}catch(e){return false}})();
 const pl=pid=>S.sv.players.find(p=>p.pid===pid);
 const joinURL=()=>{const h=new URLSearchParams(location.search).get('ph');return (location.protocol==='file:'?'file://':location.origin)+location.pathname+'?join='+encodeURIComponent(S.sv.room)+(h?'&ph='+encodeURIComponent(h):'')};
-const bzSend=c=>{try{const p=pl(c.pid);const w=BZ.winner&&pl(BZ.winner);c.send({t:'state',stage:S.sv.stage||'lobby',phase:BZ.phase,q:BZ.q,title:BZ.title,winner:w?pnm(w):'',wava:w?w.ava:null,me:c.pid===BZ.winner,blocked:!!BZ.blocked[c.pid],noteam:!!TB.o&&tbTeam(c.pid)<0,pts:tbTeam(c.pid)>=0?(mode==='sv'?svp(tbTeam(c.pid)):mode?gpOf(CUR,tbTeam(c.pid)):0):0,place:(()=>{const i=tbTeam(c.pid);if(i<0)return null;const sc=j=>mode==='sv'?svp(j):mode?gpOf(CUR,j):0;const me=sc(i);return {n:1+S.teams.filter((_,j)=>sc(j)>me).length,of:S.teams.length}})(),fin:(()=>{const f=Z.fin;if(mode!=='sv'||!CF.fin||Z.k!==3||!f||!['bet','ans'].includes(f.stage))return null;const i=tbTeam(c.pid);const th=finTheme();return {stage:f.stage,can:i>=0&&svp(i)>0,max:i>=0?svp(i):0,bet:i>=0?f.bets[i]:null,sent:i>=0&&f.ans[i]!=null,theme:th!=null?ALL[th].t:''}})(),game:GM.hidden?'Новогодний огонёк':($('#gTitle').textContent||'').split(' · ')[0],gm:(S.gmode||{})[CUR]||'solo',ava:p&&p.ava!=null?p.ava:null,nick:p?pnm(p):'',ready:!!(p&&p.ready),taken:S.sv.players.filter(q=>q.pid!==c.pid&&q.ava!=null).map(q=>q.ava),pv:(()=>{try{return (window.OG&&OG.phoneState)?OG.phoneState(c.pid,tbTeam(c.pid)):null}catch(e){return null}})()})}catch(e){}};
+const bzSend=c=>{try{const p=pl(c.pid);const w=BZ.winner&&pl(BZ.winner);c.send({t:'state',stage:S.sv.stage||'lobby',phase:BZ.phase,q:BZ.q,title:BZ.phase==='idle'?'':BZ.title,winner:w?pnm(w):'',wava:w?w.ava:null,me:c.pid===BZ.winner,blocked:!!BZ.blocked[c.pid],noteam:!!TB.o&&tbTeam(c.pid)<0,pts:tbTeam(c.pid)>=0?(mode==='sv'?svp(tbTeam(c.pid)):mode?gpOf(CUR,tbTeam(c.pid)):0):0,place:(()=>{const i=tbTeam(c.pid);if(i<0)return null;const sc=j=>mode==='sv'?svp(j):mode?gpOf(CUR,j):0;const me=sc(i);return {n:1+S.teams.filter((_,j)=>sc(j)>me).length,of:S.teams.length}})(),fin:(()=>{const f=Z.fin;if(mode!=='sv'||!CF.fin||Z.k!==3||!f||!['bet','ans'].includes(f.stage))return null;const i=tbTeam(c.pid);const th=finTheme();return {stage:f.stage,can:i>=0&&svp(i)>0,max:i>=0?svp(i):0,bet:i>=0?f.bets[i]:null,sent:i>=0&&f.ans[i]!=null,theme:th!=null?ALL[th].t:''}})(),game:GM.hidden||(mode==='sv'&&BZ.avaFrom==='pult')?'Новогодний огонёк':(CUR?gameName(CUR):($('#gTitle').textContent||'').split(' · ')[0]),gm:(S.gmode||{})[CUR]||'solo',ava:p&&p.ava!=null?p.ava:null,nick:p?pnm(p):'',ready:!!(p&&p.ready),taken:S.sv.players.filter(q=>q.pid!==c.pid&&q.ava!=null).map(q=>q.ava),pv:(()=>{try{return (window.OG&&OG.phoneState)?OG.phoneState(c.pid,tbTeam(c.pid)):null}catch(e){return null}})()})}catch(e){}};
 const bzAll=()=>{Object.values(BZ.conns).forEach(bzSend);scR();if($('#avaScr'))bzAva()};
 const bzStart=()=>{if(BZ.peer||!phonesOK)return;BZ.status='Подключаемся к серверу…';bzRender();
  const P=BZ.peer=new Peer(S.sv.room,PCFG());
@@ -3315,7 +3315,7 @@ const bzData=(c,d)=>{if(!d||typeof d!=='object')return;
    const old=q.pid,oc=BZ.conns[old];q.pid=pid;S.teams.forEach(t=>{if(t.pid===old)t.pid=pid});if(BZ.winner===old)BZ.winner=pid;if(BZ.blocked[old]){BZ.blocked[pid]=1;delete BZ.blocked[old]}
    if(oc){delete BZ.conns[old];try{oc.send({t:'kicked',name:q.name})}catch(e){}setTimeout(()=>{try{oc.close()}catch(e){}},400)}}
   c.pid=pid;
-  let p=pl(pid);if(!p){p={pid,name,pts:0,ava:null,nick:'',ready:false};S.sv.players.push(p)}else{if(!nmEq(p.name,name))p.nick='';p.name=name}BZ.conns[pid]=c;save();syncTeams();bzSend(c);if(TB.o&&!TB.o.armed)setTimeout(tbNew,300);bzRender();scR();if($('#avaScr'))bzAva();return}
+  let p=pl(pid);if(!p){p={pid,name,pts:0,ava:null,nick:'',ready:false};S.sv.players.push(p)}else{if(!nmEq(p.name,name))p.nick='';p.name=name}BZ.conns[pid]=c;save();syncTeams();bzAll();if(TB.o&&!TB.o.armed)setTimeout(tbNew,300);bzRender();scR();if($('#avaScr'))bzAva();return}
  if((d.t==='bet'||d.t==='fans')&&c.pid&&mode==='sv'&&CF.fin&&Z.k===3&&Z.fin){const i=tbTeam(c.pid);if(i<0||svp(i)<=0)return;const f=Z.fin;
   if(d.t==='bet'&&f.stage==='bet'){f.bets[i]=Math.max(0,Math.min(svp(i),Math.round(+d.v||0)))}
   if(d.t==='fans'&&f.stage==='ans'){f.ans[i]=String(d.a||'').trim().slice(0,120)}
@@ -4025,6 +4025,7 @@ try{
     /* Телефоны */
     const shPrevState = OG.phoneState, shPrevOn = OG.onPhone;
     OG.phoneState = (pid, i) => {
+      if (shRoot() && !sg && i >= 0) return { g: 'shv', st: 'wait', pts: OG.points()[i] || 0 };
       if (shRoot() && sg && i >= 0) { const t = OG.teams()[i]; if (t) { const k = keyOf(t), my = OG.points()[i] || 0, base = { g: 'shv', pts: my };
         if (shScr === 'intro' || (shScr === 'end') !== (sg.stage === 'end')) return Object.assign(base, { st: 'wait' });
         if (sg.stage === 'end') { const P = OG.points(); return Object.assign(base, { st: 'end', place: 1 + OG.teams().filter((_, j) => (P[j] || 0) > my).length, of: OG.teams().length, cor: sg.cor[k] || 0 }); }
@@ -4241,7 +4242,7 @@ const results=()=>{stopTimers();if(!g)return intro();scr='end';const b=OG.show('
 
 /* Телефоны */
 const pvPrevState=OG.phoneState,pvPrevOn=OG.onPhone;
-OG.phoneState=(pid,i)=>{if(i<0||!root()||!g)return pvPrevState?pvPrevState(pid,i):null;const t=OG.teams()[i];if(!t)return null;const k=keyOf(t),my=(pts()[i]||0);
+OG.phoneState=(pid,i)=>{if(i>=0&&root()&&!g)return {g:'pv',st:'wait',pts:OG.points()[i]||0};if(i<0||!root()||!g)return pvPrevState?pvPrevState(pid,i):null;const t=OG.teams()[i];if(!t)return null;const k=keyOf(t),my=(pts()[i]||0);
  if(scr==='intro'||(scr==='end')!==(g.stage==='end'))return {st:'wait',pts:my};
  if(g.stage==='end'){const P=pts();return {st:'end',pts:my,place:1+OG.teams().filter((_,j)=>(P[j]||0)>my).length,of:OG.teams().length,cor:g.cor[k]||0}}
  const v=g.ans[k],rv=g.stage==='reveal',a=okIdx();
@@ -4331,7 +4332,7 @@ const pickSet=()=>{const u=use(),gameStart=g?g.u0:u.n;
  const w=D[f].w.map((_,i)=>({i,c:u.w[f+'-'+i]||0,r:Math.random()})).sort((a,b)=>a.c-b.c||a.r-b.r).slice(0,5).map(x=>x.i);
  u.f[f]=u.n;w.forEach(i=>{u.w[f+'-'+i]=(u.w[f+'-'+i]||0)+1});u.n++;OG.store('glm-use',u);
  return {f,w:shuffle(w)}};
-const preload=()=>{pre=g.set.w.map(wi=>{const im=new Image();im.src='glm/'+word(wi)[1]+'.svg';return im})};
+const preload=()=>{pre=g.set.w.map(wi=>{const im=new Image();const c=word(wi)[1];im.src=(window.GLMI&&GLMI[c])||'glm/'+c+'.svg';return im})};
 const stopT=()=>{clearInterval(tk);tk=null;clearTimeout(revT);revT=null};
 const newRound=()=>{g.set=pickSet();g.rev=shuffle([0,1,2,3,4]);g.pick=null;g.dl=0;g.dev=null;g.ans={};g.aw=false;g.stage='pick';preload()};
 const freshLeft=()=>{const u=use();return D.reduce((s,f,fi)=>s+f.w.filter((_,wi)=>!u.w[fi+'-'+wi]).length,0)};
@@ -4439,7 +4440,7 @@ const myState=(pid,i)=>{if(i<0||!g)return null;const t=OG.teams()[i];if(!t)retur
  o.cards=cards().map(w=>[w[0],w[1],w[2]]);o.mine=g.ans[k]!=null?g.ans[k]:null;
  if(g.stage==='reveal'){o.a=okIdx();o.ok=o.mine===o.a;o.hit=guessers().filter(x=>g.ans[x.k]===o.a).length}
  return o};
-OG.phoneState=(pid,i)=>{if(root()&&g)return myState(pid,i);return prevState?prevState(pid,i):null};
+OG.phoneState=(pid,i)=>{if(root()){if(g)return myState(pid,i);if(i>=0)return {g:'glm',st:'wait',pts:OG.points()[i]||0}}return prevState?prevState(pid,i):null};
 OG.onPhone=(pid,d,i)=>{if(!d||d.t!=='glm'){if(prevOn)prevOn(pid,d,i);return}
  if(i<0||!g||!root()||d.r!==rkey())return;const k=keyOf(OG.teams()[i]);
  if(g.stage==='pick'&&k===devK()&&d.p!=null){opened(+d.p);return}
@@ -4826,7 +4827,7 @@ if(room){
   if(mode!=='pv'||k!==pvK){mode='pv';pvK=k;pvBuild(has)}
   pvUpd()};
  const pvPick=(v,c)=>c===3?'свой вариант':PVL[c]+': '+(v.o[c]||'');
- const pvBuild=has=>{const v=state.pv;const head=`<div class="tt">${v.n?`Раунд ${v.n} из ${v.of}`:'Продолжи пословицу'}</div>`,foot=`<div class="pt">очки: <b id="pvp">0</b></div><div class="net" id="net"></div>`;
+ const pvBuild=has=>{const v=state.pv;const head=`<div class="tt">${v.n?`Продолжи пословицу · раунд ${v.n} из ${v.of}`:'Продолжи пословицу'}</div>`,foot=`<div class="pt">очки: <b id="pvp">0</b></div><div class="net" id="net"></div>`;
   if(v.st==='wait'){el.innerHTML=`<h1>Продолжи пословицу</h1><div class="msg">Смотрите на экран: скоро начнём</div>${foot}`;return}
   if(v.st==='end'){el.innerHTML=`<h1>Игра окончена!</h1><div class="msg">${v.place?`${v.place} место из ${v.of}`:''}</div><p class="pt">Верных ответов: <b>${v.cor||0}</b></p>${foot}`;return}
   if(v.st==='reveal'){const m=v.mine;const own=m&&m.c===3;
