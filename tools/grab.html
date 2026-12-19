@@ -19,10 +19,10 @@ async function run(){let q;
  if(r.error){t.textContent=JSON.stringify(r.error);return}
  let pages=Object.values((r.query||{}).pages||{});const raw=pages.length,noii=pages.filter(p=>!p.imageinfo).map(p=>p.title).slice(0,5);
  if(P.get('titles')){const o=P.get('titles').split('|');pages.sort((a,b)=>o.indexOf(a.title.slice(5))-o.indexOf(b.title.slice(5)))}else pages.sort((a,b)=>(a.index||0)-(b.index||0));
- pages=pages.filter(p=>p.imageinfo&&/\.(jpe?g|png|webp|tiff?)$/i.test(p.title));
- const L=[];pages.forEach((p,i)=>{const ii=p.imageinfo[0],m=ii.extmetadata||{};
+ pages=pages.filter(p=>p.imageinfo&&/\.(jpe?g|png|webp|tiff?)$/i.test(p.title));const SEL=P.get('sel')?P.get('sel').split(',').map(Number):null;const idx=pages.map((_,i)=>i+1);if(SEL){pages=SEL.map(k=>pages[k-1]).filter(Boolean)}
+ const L=[];pages.forEach((p,i0)=>{const i=SEL?SEL[i0]-1:i0;const ii=p.imageinfo[0],m=ii.extmetadata||{};
   const d=document.createElement('div');d.className='c';d.style.height=h+'px';d.innerHTML=`<img src="${ii.thumburl}"><b>${i+1}</b>`;g.appendChild(d);
-  L.push(P.get('full')?`${i+1}|${p.title.slice(5)}|${(m.LicenseShortName||{}).value||''}|${((m.Artist||{}).value||'').replace(/<[^>]+>/g,'').trim().slice(0,80)}|${ii.width}x${ii.height}`:`${i+1}|${p.title.slice(5,45)}|${((m.LicenseShortName||{}).value||'').replace('Public domain','PD')}`)});
+  L.push(P.get('full')||SEL?`${i+1}|${p.title.slice(5)}|${(m.LicenseShortName||{}).value||''}|${((m.Artist||{}).value||'').replace(/<[^>]+>/g,'').trim().slice(0,80)}|${ii.width}x${ii.height}`:`${i+1}|${p.title.slice(5,45)}|${((m.LicenseShortName||{}).value||'').replace('Public domain','PD')}`)});
  t.textContent=L.join('\n')+(r.continue?'\nCONT '+JSON.stringify(r.continue):'')}
 
 async function uns(){const q=P.get('u'),pg=P.get('page')||1;
