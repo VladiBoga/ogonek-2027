@@ -3095,16 +3095,18 @@ const resetEvening=()=>{
  S.bank=0;S.teams.forEach(t=>t.s=0);S.gpts={};S.played={};S.started={};S.ov={};S.og={};S.used=[];
  ['sv','fr'].forEach(k=>{S[k]=Object.assign(S[k]||{},{k:0,R:null,used:{},pts:[],cat:{},mod:{},fin:null})});
  (S.sv.players||[]).forEach(p=>{p.pts=0});
+ S.sv.seen=[];
  const M=S.mods||{};Object.keys(M).forEach(k=>{const v=M[k];
-  if(/-game$/.test(k))M[k]=null;
+  if(/-game$/.test(k)||/^seen-/.test(k)||['pv-seen','glm-use','stp-use','song-heard'].includes(k))M[k]=null;
   else if(/^deck-/.test(k)&&v&&Array.isArray(v.order)){const n=Math.min(+v.pos||0,v.order.length);M[k]={order:v.order.slice(n).concat(shuf(v.order.slice(0,n))),pos:0}}});
  try{WFX.k={};WFX.g={};BZ.phase='idle';BZ.winner=null;BZ.blocked={};BZ.title='';clearTimeout(BZ.armT)}catch(e){}
+ try{(OG.resetHooks||[]).forEach(f=>{try{f()}catch(e){console.error(e)}})}catch(e){}
  save();bank();drawTeams();drawV();drawG();drawProg();try{ckSum();sumDraw()}catch(e){}
  try{if(GK==='sv'||GK==='fr')Z=S[GK]}catch(e){}
  try{bzAll()}catch(e){}
  try{salute(6)}catch(e){}
 };
-$('#reset').onclick=()=>open(`<h3>Начать вечер с нуля?</h3><p>Обнулятся очки и итоги всех игр, отметки «сыграно», огоньки (станет 0), открытые поздравления, подарки и предсказания. Игроки, подключённые телефоны и загруженные песни и фото останутся.</p><div class="tools"><button class="btn" id="rsy">Да, обнулить</button><button class="btn o" id="rsn">Отмена</button></div>`);
+$('#reset').onclick=()=>open(`<h3>Начать вечер с нуля?</h3><p>Обнулятся очки и итоги всех игр, отметки «сыграно», счётчики уже сыгранных вопросов (все снова станут новыми), огоньки (станет 0), открытые поздравления, подарки и предсказания. Игроки, подключённые телефоны и загруженные песни и фото останутся.</p><div class="tools"><button class="btn" id="rsy">Да, обнулить</button><button class="btn o" id="rsn">Отмена</button></div>`);
 $('#mb').addEventListener('click',e=>{if(e.target.id==='rsn')close();if(e.target.id==='rsy'){resetEvening();close()}
  if(e.target.id==='plY'){playedYes(e.target.dataset.g);close()}if(e.target.id==='plN')close()});
 
@@ -3455,7 +3457,7 @@ OG.winFx=(idx,g)=>winFx(idx,g);OG.leaders=g=>leadersOf(g||CUR);OG.faceOf=faceOf;
 const SUMF={};
 const sumPl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return (m>10&&m<20)?c:k===1?a:(k>1&&k<5)?b:c};
 const sumRow=items=>items.filter(Boolean).map(x=>Array.isArray(x)?`<span>${x[0]}: <b>${x[1]}</b></span>`:`<span>${x}</span>`).join('<i>·</i>');
-OG.summary=(id,fn)=>{SUMF[id]=fn};OG.sumRow=sumRow;OG.plural=sumPl;
+OG.summary=(id,fn)=>{SUMF[id]=fn};OG.resetHooks=OG.resetHooks||[];OG.onReset=f=>OG.resetHooks.push(f);OG.sumRow=sumRow;OG.plural=sumPl;
 const sumDraw=()=>{const e=document.getElementById('gSum');if(!e)return;let t='';
  if(!GM.hidden&&CUR){try{const f=SUMF[CUR];let r=f?f():'';if(Array.isArray(r))r=r.filter(Boolean).map(x=>`<div>${x}</div>`).join('');else if(r)r=`<div>${r}</div>`;t=r||''}catch(x){console.error('summary',x);t=''}}
  if(t!==e._t){e._t=t;e.innerHTML=t}e.hidden=!t};
@@ -3834,6 +3836,7 @@ function question(r) {
 OG.summary('song', () => { const L = ok(), H = new Set(OG.store('song-heard') || []);
   if (!L.length) { const n = (OG.data('songs') || []).reduce((a, g) => a + ((g.songs || []).length), 0); return OG.sumRow([['Песен загружено', 0], n ? ['в списке', n] : null, 'выберите файлы, и здесь появится счёт']); }
   const h = L.filter(s => H.has(s.key || s.name)).length; return OG.sumRow([['Песен загружено', L.length], ['уже звучали', h], ['ещё не звучали', L.length - h]]); });
+OG.onReset(() => { S.pool = {}; S.q = {}; });
 OG.register('song', {start: loadScreen});
 } catch (e) { console.error('song.js', e); }
 }
@@ -4142,6 +4145,7 @@ try{
       const kind = S.adult.length ? 'adult' : 'kid', pm = people(kind), z = pm.size, zs = [...zSeen[kind]].filter(k => pm.has(k)).length;
       return [OG.sumRow([['Полка: раундов', tot + (on ? '' : ' (по одному на каждого)')], ['сыграно', done], ['осталось', tot - done]]),
         OG.sumRow([['Зум: людей на фото', z], ['уже показаны', zs], ['ещё не показаны', z - zs]])]; });
+    OG.onReset(() => { Q.kid = []; Q.adult = []; zSeen.kid.clear(); zSeen.adult.clear(); });
     OG.register('photo', { start: menu });
   } catch (e) { console.error('photo module:', e); }
 }
