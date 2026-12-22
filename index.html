@@ -3131,7 +3131,9 @@ S.sv.pm=false;S.sv.players=S.sv.players||[];if(!S.sv.room)S.sv.room='og27-'+Math
 let GK='sv',CF=GMS.sv,Z=S.sv,ALL=SV_ALL;
 const useG=k=>{GK=k;CF=GMS[k];Z=S[k];ALL=CF.all;Z.mod=Z.mod||{}};
 window.__og={get Z(){return Z},save:()=>save()};
-window.imgBad=e=>{const d=document.createElement('div');d.className='qimg qno';d.textContent='Фото не загрузилось — проверьте интернет';e.replaceWith(d)};
+window.imgBad=e=>{/* Викимедиа иногда отвечает «подождите» на частые запросы: пробуем ещё дважды */const n=+(e.dataset.try||0);if(n<2&&e.src){e.dataset.try=n+1;const u=e.src.replace(/[?&]r=\d+$/,'');setTimeout(()=>{e.src=u+(u.includes('?')?'&':'?')+'r='+(n+1)},1200*(n+1));return}const d=document.createElement('div');d.className='qimg qno';d.textContent='Фото не загрузилось — проверьте интернет';e.replaceWith(d)};
+/* загрузка фото по 2–3 штуки за раз, с повтором: так Викимедиа не отказывает */
+const phLoad=(L,conc,each,done)=>{let i=0,act=0,fin=0;const one=(x,t)=>{const im=new Image();im.onload=()=>end(x,true);im.onerror=()=>{if(t<2)setTimeout(()=>one(x,t+1),1500*(t+1));else end(x,false)};im.src=t?x.u+(x.u.includes('?')?'&':'?')+'r='+t:x.u};const end=(x,ok)=>{act--;fin++;each&&each(x,ok,fin);if(fin===L.length)done&&done();else go()};const go=()=>{while(act<conc&&i<L.length){act++;one(L[i++],0)}};if(!L.length)done&&done();else go()};
 const imgU=s=>s||'';
 /* --- общее --- */
 const GM=$('#game'),gb=$('#gBody');let qT=null,actx=null,scT=null,CM=null;
@@ -3169,7 +3171,7 @@ const svNew=()=>{markStart(GK);Z.used={};Z.pts=[];Z.fin=null;Z.mod={};Z.cat={};
  else Z.R={1:ALL.map((_,i)=>i)};
  for(let k=1;k<=CF.nr;k++){Z.cat[k]=(Math.random()*Z.R[k].length|0)+'-'+(1+(Math.random()*4|0));mkMods(k)}
  Z.k=1;save();svRoundIntro(1)};
-const svRoundIntro=k=>{stopT();tbHide();bzIdle();Z.k=k;save();$('#gTitle').textContent=CF.name;const fin=k>CF.nr;
+const svRoundIntro=k=>{stopT();tbHide();bzIdle();Z.k=k;save();if(Z.R&&Z.R[k])phLoad(Z.R[k].flatMap(i=>ALL[i].q.filter(q=>q[3]).map(q=>({u:q[3]}))),2);$('#gTitle').textContent=CF.name;const fin=k>CF.nr;
  const sub=GK==='fr'?`${Z.R[1].length} групп фильмов, вопросы за 100–500`:k===1?'10 тем, вопросы за 100–500':k===2?'Новые 10 тем, цены удвоены: 200–1000':'Финал: одна тема, ставки и ответ на телефоне';
  gb.innerHTML=`<div class="qv" style="align-items:center;text-align:center"><div class="qbig">${fin?'Финал':CF.nr>1?'Раунд '+k:CF.name}</div><p class="qtext" style="font-size:clamp(22px,2.4vw,36px)">${sub}</p><div class="tools" style="justify-content:center"><button class="btn" id="svRgo">Поехали!</button></div></div>`;
  gScores();salute(4)};
@@ -3215,7 +3217,7 @@ const svFinBets=()=>{stopT();const f=FIN();f.stage='bet';save();const th=finThem
  <div class="flist">${F.map(i=>{const t=S.teams[i],ph=t.pid&&BZ.conns[t.pid],b=f.bets[i];return `<div class="frow"><span>${tname(i)}</span><small>очков: ${svp(i)}</small>${ph?`<b>${b!=null?'Ставка сделана ✓':'Думает…'}</b>`:`<input class="mi" type="number" min="0" max="${svp(i)}" value="${b??''}" data-fb="${i}" placeholder="Ставка">`}</div>`}).join('')||'<p class="hint">Нет игроков с положительным счётом.</p>'}</div>
  <div class="tools"><button class="btn" id="finQ">Показать вопрос</button><span class="hint" style="align-self:center">Не сделавшим ставку засчитается 0</span></div></div>`;gScores();bzAll()};
 const svFinQ=(resume)=>{const f=FIN();f.stage='ans';save();const t=ALL[finTheme()],q=t.q[4];$('#gTitle').textContent='Твояк · финал';const F=finalists();const im=imgU(q[3]);
- gb.innerHTML=`<div class="qv"><div class="qmeta">Финал · ${esc(t.t)}</div><div class="qtext">${esc(q[0])}</div>${im?`<img class="qimg" src="${esc(im)}" alt="">`:''}<div class="tbar"><i id="tb"></i></div>
+ gb.innerHTML=`<div class="qv"><div class="qmeta">Финал · ${esc(t.t)}</div><div class="qtext">${esc(q[0])}</div>${im?`<img class="qimg" src="${esc(im)}" alt="" onerror="imgBad(this)">`:''}<div class="tbar"><i id="tb"></i></div>
  <div class="flist">${F.map(i=>{const tm=S.teams[i],ph=tm.pid&&BZ.conns[tm.pid];return `<div class="frow"><span>${tname(i)}</span><small>ставка ${f.bets[i]||0}</small><b>${ph?(f.ans[i]!=null?'Ответ отправлен ✓':'Пишет…'):'Отвечает устно'}</b></div>`}).join('')}</div>
  <div class="tools"><button class="btn" id="finJ">Смотрим ответы</button><button class="btn o" id="qTime">Ещё 30 секунд</button></div></div>`;gScores();if(!resume)startT(60);bzAll()};
 const svFinJudge=()=>{stopT();const f=FIN();f.stage='judge';save();const t=ALL[finTheme()],q=t.q[4];const F=finalists();
@@ -3231,7 +3233,7 @@ gb.addEventListener('click',e=>{if(mode!=='sv')return;const b=e.target.closest('
  if(b.id==='svRgo')return Z.k>CF.nr?svFinElim():svBoard();
  if(b.id==='gSpin'){const L=(window.OG_GUESTS||[]).slice();if(!L.length)return;let n=reduce?0:16;const step=()=>{$('#gHost').textContent='Ведущий: '+L[Math.random()*L.length|0];if(n-->0)setTimeout(step,70+(16-n)*10);else{S.sv.host=L[Math.random()*L.length|0];save();gScores();const r=$('#gHost').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height,60)}};step();return}
  if(b.classList.contains('cell')&&!b.disabled)return svQ(+b.dataset.t,+b.dataset.v);
- if(b.id==='svPhChk'){const L=SVP.flatMap(t=>t.q.map(q=>({u:q[3],a:q[1]})));const m=$('#svPhMsg');m.textContent='Проверяю…';let ok=0,bad=[],n=0;L.forEach(x=>{const i=new Image();i.onload=()=>{ok++;fin()};i.onerror=()=>{bad.push(x.a);fin()};i.src=x.u});const fin=()=>{if(++n<L.length)return;m.textContent=bad.length?`Загрузилось ${ok} из ${L.length}. Не открылись: ${bad.join(', ')}`:`Все ${ok} фото на месте ✓`};return}
+ if(b.id==='svPhChk'){const L=SVP.flatMap(t=>t.q.map(q=>({u:q[3],a:q[1]})));const m=$('#svPhMsg');let ok=0,bad=[];m.textContent=`Проверяю… 0 из ${L.length}`;phLoad(L,3,(x,g,n)=>{g?ok++:bad.push(x.a);m.textContent=`Проверяю… ${n} из ${L.length}`},()=>{m.textContent=bad.length?`Загрузилось ${ok} из ${L.length}. Не открылись: ${bad.join(', ')}`:`Все ${ok} фото на месте ✓`});return}
  if(b.id==='qHint'){const a=$('#qa');if(a&&!a.dataset.on)a.innerHTML=`<p class="qnote">Подсказка: ${esc(gb.dataset.h)}</p>`;b.disabled=true;return}
  if(b.id==='qShow')return svAns();
  if(b.id==='qTime')return startT(30);
