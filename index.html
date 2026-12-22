@@ -3902,6 +3902,14 @@ try{
 .ph-it img{width:104px;height:84px;object-fit:cover;object-position:50% 22%;border-radius:8px;display:block;border:1px solid var(--line)}
 .ph-it input{width:100%;box-sizing:border-box;margin-top:3px;padding:3px 5px;border-radius:6px;border:1px solid var(--line);background:var(--bg3);color:var(--ink);font:600 13px Manrope,sans-serif}
 .ph-it b{position:absolute;top:2px;right:2px;width:22px;height:22px;line-height:20px;text-align:center;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:15px}
+.ph-it.ph-txt{width:170px}
+.ph-it.ph-txt input{margin:0;padding-right:28px;height:28px}
+.ph-it.ph-txt b{top:3px;right:3px}
+.ph-games .btn{font-size:clamp(22px,3.6vh,36px);padding:.6em 1.2em}
+.ph-panel{flex-shrink:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ph-panel[hidden]{display:none}
+.ph-panel>p{margin:0}
+.ph-warn{color:var(--pink);font-weight:800;font-size:22px}
 .ph-grid{flex:1;min-height:0;width:100%;display:grid;gap:12px;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),minmax(0,1fr))}
 @media(max-width:600px){.ph-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:none;grid-auto-rows:34vw;overflow:auto}}
 .ph-cell{position:relative;overflow:hidden;border-radius:12px;border:4px solid var(--line);cursor:pointer;background:var(--bg3);min-height:0;transition:filter .4s,opacity .4s,border-color .3s}
@@ -3950,7 +3958,13 @@ try{
     function menu() {
       const body = OG.show('Полка подозреваемых');
       const wrap = mk('div', 'qv'); wrap.style.overflow = 'auto'; wrap.style.justifyContent = 'flex-start';
-      wrap.appendChild(mk('p', 'lead', 'Загрузите фото друзей. Имя берётся из названия файла: «Ару.jpg», «Дима_2.png», «Катя (3).jpeg» → Ару, Дима, Катя. Можно загрузить только один набор.'));
+      /* экран видят гости: фото и имена спрятаны, пока ведущий сам их не раскроет; при каждом входе снова закрыто */
+      let thumbs = false;
+      const panel = mk('div', 'ph-panel'); panel.id = 'ph-panel'; panel.hidden = true;
+      panel.appendChild(mk('p', 'ph-warn', 'Имена увидят все, кто смотрит на экран'));
+      panel.appendChild(mk('p', 'lead', 'Загрузите фото друзей. Имя берётся из названия файла: «Ару.jpg», «Дима_2.png», «Катя (3).jpeg» → Ару, Дима, Катя. Можно загрузить только один набор.'));
+      const bThumbs = btn('Показать миниатюры', () => { thumbs = !thumbs; bThumbs.textContent = thumbs ? 'Скрыть миниатюры' : 'Показать миниатюры'; if (!panel.hidden) { draw('kid'); draw('adult'); } }, 's o');
+      panel.appendChild(bThumbs);
       const up = mk('div', 'ph-up');
       const lists = {};
       [['kid', 'Детские фото'], ['adult', 'Взрослые фото']].forEach(([kind, title]) => {
@@ -3966,22 +3980,31 @@ try{
         lists[kind] = mk('div', 'ph-list'); card.appendChild(lists[kind]);
         up.appendChild(card);
       });
-      wrap.appendChild(up);
-      const tools = mk('div', 'tools');
+      panel.appendChild(up);
+      const tools = mk('div', 'tools ph-games');
       const bShelf = btn('Полка подозреваемых', () => shelf(), ''), bZoom = btn('Зум', () => zoom(), '');
       tools.append(bShelf, bZoom, btn('Закрыть', () => OG.close(), 'o'));
       const hint = mk('div', 'hint');
-      wrap.append(tools, hint);
+      const bTog = btn('Фото в папках (для ведущего) ▾', () => {
+        panel.hidden = !panel.hidden;
+        bTog.setAttribute('aria-expanded', String(!panel.hidden));
+        bTog.textContent = 'Фото в папках (для ведущего) ' + (panel.hidden ? '▾' : '▴');
+        if (panel.hidden) { thumbs = false; bThumbs.textContent = 'Показать миниатюры'; lists.kid.textContent = ''; lists.adult.textContent = ''; }
+        else { draw('kid'); draw('adult'); }
+      }, 'o');
+      bTog.id = 'ph-tog'; bTog.setAttribute('aria-expanded', 'false'); bTog.setAttribute('aria-controls', 'ph-panel');
+      wrap.append(tools, hint, bTog, panel);
       body.appendChild(wrap);
       function draw(kind) {
         const box = lists[kind]; box.textContent = '';
         if (!S[kind].length) { box.appendChild(mk('div', 'hint', 'Пока пусто. Назовите файлы по имени человека.')); return; }
         S[kind].forEach((p, i) => {
-          const it = mk('div', 'ph-it'), im = mk('img'); im.src = p.url; im.alt = '';
+          const it = mk('div', thumbs ? 'ph-it' : 'ph-it ph-txt');
           const nm = mk('input'); nm.value = p.name; nm.setAttribute('aria-label', 'Имя');
           nm.oninput = () => { p.name = nm.value; go(); };
           const x = mk('b', '', '×'); x.title = 'Убрать'; x.onclick = () => { S[kind].splice(i, 1); draw(kind); go(); };
-          it.append(im, nm, x); box.appendChild(it);
+          if (thumbs) { const im = mk('img'); im.src = p.url; im.alt = ''; it.appendChild(im); }
+          it.append(nm, x); box.appendChild(it);
         });
       }
       function go() {
@@ -3990,7 +4013,7 @@ try{
         bShelf.style.opacity = bShelf.disabled ? .4 : 1; bZoom.style.opacity = bZoom.disabled ? .4 : 1;
         hint.textContent = `Детских: ${S.kid.length} (людей: ${k}). Взрослых: ${S.adult.length} (людей: ${a}).` + (S.adult.length ? '' : ' Зум пойдёт по детским фото.');
       }
-      draw('kid'); draw('adult'); go();
+      go();
     }
 
     /* Полка подозреваемых: на экране 10 детских фото (одно настоящее и 9 похожих), все голосуют с телефонов номером 1–10 */
@@ -4034,7 +4057,7 @@ try{
       const m = people('kid'), names = [...m.values()].map(p => p.name), inGame = sg && sg.stage !== 'end';
       body.innerHTML = `<div class="qv" id="shRoot"><div class="qbig">Полка подозреваемых</div>
       <p class="qtext" style="font-size:clamp(20px,2vw,30px);font-weight:600">На экране 10 детских фото: одно настоящее, девять похожих. Найдите, где загаданный человек, и выберите номер от 1 до 10 на телефоне. Угадали — +${SHPTS} очко. Тот, кто на фото, в этом раунде не голосует.</p>
-      <p class="hint">Раундов: ${names.length} (${names.map(esc).join(', ')}).${inGame ? ` Идёт игра: раунд ${sg.k + 1} из ${sg.order.length}.` : ''}</p>
+      <p class="hint">Раундов: ${names.length}.${inGame ? ` Идёт игра: раунд ${sg.k + 1} из ${sg.order.length}.` : ''}</p>
       <p class="hint" id="shWho"></p><p class="chint" id="shNeed" style="color:var(--pink);font-weight:800;font-size:22px">Нужен хотя бы один игрок: подключите телефоны кнопкой «Телефоны и QR» вверху или добавьте игроков без телефона</p>
       <div class="tools"><button class="btn" id="shGo">${inGame ? 'Начать заново' : 'Начать игру'}</button>${inGame ? '<button class="btn o" id="shCont">Продолжить</button>' : ''}<button class="btn o" id="shBack">К выбору раунда</button></div>
       <p class="gmcr">Похожие фото: Pexels (pexels.com).</p></div>`;
@@ -4160,7 +4183,7 @@ try{
         cur = person.items[Math.random() * person.items.length | 0];
         cur.who = person.name;
         if (nameEl) { nameEl.remove(); nameEl = null; }
-        img.style.transition = 'none';
+        img.style.transition = 'none'; img.style.visibility = 'hidden';
         img.onload = go; img.src = cur.url;
         if (img.complete && img.naturalWidth) go();
         function go() {
@@ -4170,6 +4193,7 @@ try{
           const px = x0 + w * (.3 + Math.random() * .4), py = y0 + h * (.3 + Math.random() * .4);
           img.style.transformOrigin = `${px}px ${py}px`;
           img.style.transform = `translate(${W / 2 - px}px,${H / 2 - py}px) scale(${ZMAX})`;
+          img.style.visibility = '';
           run(ZSEC);
         }
       }
