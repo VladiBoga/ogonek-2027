@@ -386,65 +386,9 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 </style>
 <style>
-/* ===== Поздравление №1: Звездочёт Филимон ===== */
+/* широкое окно для видео */
 .box.wide{max-width:min(1100px,96vw);padding:20px 20px 16px}
 .box.wide h3{padding-right:48px}
-.fl-st{position:relative;width:min(100%,calc((90vh - 250px)*16/9));min-width:min(100%,280px);margin:6px auto 0;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0b1f1b}
-.fl-st>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.fl-snow{position:absolute;inset:0;pointer-events:none}
-.fl-snow i{position:absolute;top:-3%;border-radius:50%;background:#fff;animation:fl-fall linear infinite}
-@keyframes fl-fall{from{top:-3%}to{top:103%}}
-.fl-fx{position:absolute;inset:0;pointer-events:none}
-.fl-tg{position:absolute;width:3.6%;aspect-ratio:1;margin:-1.8% 0 0 -1.8%;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffd27a 0 12%,#ffa23a 34%,#f27a12 72%,#d85f08);box-shadow:inset -2px -3px 0 rgba(150,60,0,.35)}
-.fl-tg::before{content:'';position:absolute;left:44%;top:-12%;width:42%;height:30%;background:#3f9a4c;border-radius:0 80% 0 80%;transform:rotate(-20deg)}
-.fl-tg::after{content:'';position:absolute;left:46%;top:-4%;width:9%;height:16%;background:#6b4a1f;border-radius:2px}
-.fl-sp{position:absolute;margin:-1.2% 0 0 -1.2%;width:2.4%;aspect-ratio:1;color:#ffe08a;font:700 clamp(14px,2.4vw,30px)/1 serif;text-shadow:0 0 10px #ffcf4a;display:grid;place-items:center}
-.fl-puff{position:absolute;width:12%;aspect-ratio:1;margin:-6% 0 0 -6%;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%)}
-.fl-cap{min-height:2.7em;margin:10px auto 0;max-width:min(100%,calc((90vh - 250px)*16/9));display:flex;align-items:center;justify-content:center;font:700 clamp(16px,1.9vw,26px)/1.3 Manrope,sans-serif;color:#fff8ec;text-align:center}
-.fl-sub{opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
-.fl-sub.on{opacity:1;transform:none}
-.fl-title{position:absolute;top:6%;left:3%;right:22%;text-align:center;font:600 clamp(26px,5.4vw,64px)/1.05 'Playfair Display',Georgia,serif;color:var(--gold);text-shadow:0 0 22px rgba(240,195,106,.65),0 3px 0 #5a3a08;opacity:0;transform:scale(.6);transition:opacity .8s,transform .9s cubic-bezier(.2,1.6,.4,1)}
-.fl-title.on{opacity:1;transform:none}
-.fl-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:8px}
-.fl-txt{margin:12px 0 0;padding-left:0;list-style:none;color:var(--ink)}
-.fl-txt li{margin:0 0 4px}
-/* сцена */
-.fl-star{animation:fl-tw 2.6s ease-in-out infinite}
-@keyframes fl-tw{50%{opacity:.25}}
-.fl-move{transform:translate(-560px,-470px);transition:transform 3.2s cubic-bezier(.25,.7,.3,1)}
-.s-in .fl-move{transform:none}
-.fl-bob{animation:fl-bob 2.4s ease-in-out infinite}
-@keyframes fl-bob{50%{transform:translateY(-8px)}}
-.s-land .fl-bob{animation:none}
-.fl-ride{transition:transform 2.6s ease-in,opacity 2.2s ease-in}
-.s-land .fl-ride{transform:translate(420px,-90px) scale(.7);opacity:0}
-.fl-shadow{opacity:0;transition:opacity 3s}
-.s-in .fl-shadow{opacity:1}
-.s-land .fl-sq{animation:fl-squash .6s ease-out}
-@keyframes fl-squash{30%{transform:scale(1.08,.9)}65%{transform:scale(.97,1.05)}}
-.fl-armR,.fl-armL{transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
-.s-up .fl-armR{transform:rotate(-140deg)}
-.s-wave .fl-armL{animation:fl-wave 1.3s ease-in-out 3}
-@keyframes fl-wave{0%,100%{transform:rotate(0)}30%{transform:rotate(125deg)}55%{transform:rotate(150deg)}80%{transform:rotate(125deg)}}
-.s-scratch .fl-armL{transform:rotate(165deg)}
-.fl-head{transition:transform .6s ease}
-.s-scratch .fl-head{animation:fl-tilt 1.7s ease-in-out}
-@keyframes fl-tilt{30%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}}
-.s-look .fl-head{transform:rotate(-7deg)}
-.s-look .fl-pupils{transform:translateY(-3px)}
-.fl-pupils{transition:transform .5s}
-.fl-eye{transform-box:fill-box;transform-origin:center;animation:fl-blink 4.2s infinite}
-@keyframes fl-blink{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
-.fl-oh{opacity:0}.s-oh .fl-oh{opacity:1}.s-oh .fl-smile{opacity:0}
-.fl-brow{transition:transform .3s}.s-oh .fl-brow{transform:translateY(-5px)}
-.fl-pom{animation:fl-pom 1.8s ease-in-out infinite}
-@keyframes fl-pom{50%{opacity:.35}}
-.s-magic .fl-glint{animation:fl-glint .9s ease-out}
-.fl-glint{opacity:0;transform-box:fill-box;transform-origin:center}
-@keyframes fl-glint{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1.4) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(90deg)}}
-.s-bonk .fl-hat{animation:fl-bonk .5s ease-out}
-@keyframes fl-bonk{40%{transform:translateY(5px) scale(1.06,.9)}}
-@media (prefers-reduced-motion: reduce){.fl-st *{animation:none!important;transition:none!important}}
 </style>
 <section class="band" id="videos" style="background:var(--bg2)">
   <div class="wrap">
@@ -2963,7 +2907,7 @@ const G=[
 {t:'На бис',n:'Озвучка',d:'Немая сцена на экране, голос с телефона. Чья озвучка смешнее, решает голосование.',f:'Каждый за себя',m:'15 мин',r:'+15 огоньков за игру',st:'ready',play:'voice'}
 ];
 const STL={ready:'Готово',dev:'Готовим',wait:'Нужны ваши файлы'};
-const V=[{p:20,fil:1},{p:20},{p:20},{p:20},{p:20},{p:20},{p:20}];
+const V=[{p:20},{p:20},{p:20},{p:20},{p:20},{p:20},{p:20}];
 const GF=[
 {p:15,n:'Право выбрать следующую игру'},{p:20,n:'Иммунитет от одного фанта'},{p:25,n:'Тост вне очереди и общая тишина'},
 {p:30,n:'Соперники исполняют куплет по вашему выбору'},{p:40,n:'Ведущий целый раунд обращается к вам на «Ваше величество»'},{p:80,n:'Главный приз вечера'}];
@@ -3110,21 +3054,20 @@ const vPick=async(i,f,say)=>{say('Проверяю видео…');if(!await vOk
  try{await VDB.set(i,{b:f,n:f.name});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}return true}catch(e){say('Не удалось сохранить: не хватает места или браузер в режиме инкогнито');return false}};
 const vSetup=async()=>{open(`<h3>Видео для поздравлений</h3><p>Выберите файл один раз. Он сохранится в браузере этого ноутбука и сам включится, когда откроют поздравление.</p><div id="vList">${V.map((v,i)=>`<div class="vrow" data-r="${i}"><span><b>${vName(i)}</b><small>…</small></span><label class="btn s" style="cursor:pointer">Выбрать<input type="file" accept="video/*" data-vf="${i}" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="btn o s" data-vd="${i}" hidden>Убрать</button></div>`).join('')}</div>`);
  const L=$('#vList'),row=i=>L.querySelector(`[data-r="${i}"]`),say=(i,t)=>{row(i).querySelector('small').textContent=t};
- const draw=async i=>{let x=null;try{x=await VDB.get(i)}catch(e){}say(i,x?'Готово ✓ '+x.n:V[i].fil?'Видео нет, покажем Звездочёта Филимона':'Видео пока нет');row(i).querySelector('[data-vd]').hidden=!x};
+ const draw=async i=>{let x=null;try{x=await VDB.get(i)}catch(e){}say(i,x?'Готово ✓ '+x.n:'Видео пока нет');row(i).querySelector('[data-vd]').hidden=!x};
  V.forEach((_,i)=>draw(i));
  L.addEventListener('change',async e=>{const i=e.target.dataset.vf,f=e.target.files&&e.target.files[0];if(i===undefined||!f)return;e.target.value='';if(await vPick(+i,f,t=>say(i,t)))draw(+i)});
  L.addEventListener('click',async e=>{const b=e.target.closest('[data-vd]');if(!b)return;try{await VDB.del(+b.dataset.vd)}catch(x){}draw(+b.dataset.vd)})};
 $('#vSet').onclick=vSetup;
-const showFil=()=>{open(`<h3>Поздравление №1</h3><div id="flM"></div>`);const bx=$('#modal .box');bx.classList.add('wide');let stop=null;try{stop=window.OGFIL($('#flM'))}catch(x){console.error(x)}onClose=()=>{if(stop)stop();bx.classList.remove('wide')}};
 let vBusy=false;
-const showV=async i=>{if(vBusy)return;vBusy=true;const v=V[i];let x=null;try{x=await VDB.get(i)}catch(e){}vBusy=false;if(onClose){onClose();onClose=null}
- if(!x){if(v.fil&&window.OGFIL)return showFil();
+const showV=async i=>{if(vBusy)return;vBusy=true;let x=null;try{x=await VDB.get(i)}catch(e){}vBusy=false;if(onClose){onClose();onClose=null}
+ if(!x){
   open(`<h3>${vName(i)}</h3><p>Видео ещё не загружено. Выберите файл с этого ноутбука, он сразу включится.</p><input type="file" id="vf" accept="video/*"><p class="hint" id="vfm"></p>`);
   $('#vf').onchange=async e=>{const f=e.target.files[0];if(f&&await vPick(i,f,t=>{const m=$('#vfm');if(m)m.textContent=t})&&$('#vfm'))showV(i)};return}
- const url=URL.createObjectURL(x.b);open(`<h3>${vName(i)}</h3><video id="vp" controls playsinline></video>${v.fil&&window.OGFIL?'<div class="tools" style="margin-top:10px;justify-content:center"><button class="btn o s" id="vFil">Ещё сюрприз ✦</button></div>':''}`);
+ const url=URL.createObjectURL(x.b);open(`<h3>${vName(i)}</h3><video id="vp" controls playsinline></video>`);
  const bx=$('#modal .box'),p=$('#vp');bx.classList.add('wide');p.src=url;p.play().catch(()=>{});
  const end=()=>{p.pause();setTimeout(()=>URL.revokeObjectURL(url),500);bx.classList.remove('wide')};onClose=end;
- const fb=$('#vFil');if(fb)fb.onclick=()=>{end();onClose=null;showFil()}};
+};
 $('#vt').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.v;
  if(S.ov[i])return showV(i);pay(t,V[i].p,()=>{S.ov[i]=1;save();drawV();showV(i)})});
 $('#gt').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.gf;const g=GF[i];
@@ -6782,125 +6725,6 @@ if(room){
 }catch(e){console.error("module player.js",e)}
 </script>
 <!--/MODS-->
-<script>/* fil.js — поздравление №1: Звездочёт Филимон */
-window.OGFIL=(()=>{
-const LINES=[
- 'Добрый вечер, мои дорогие! Я Звездочёт Филимон, спустился к вам прямо с облака.',
- 'Триста лет считаю звёзды и наконец досчитал до самой красивой цифры: 2027!',
- 'В честь праздника покажу фокус. Внимание… Звездопад желаний!',
- 'Ой. Опять мандарины. Ну что ж, так даже полезнее!',
- 'Пусть новый год будет у вас как мандарин: сладкий, яркий и пахнет праздником.',
- 'Пусть желания сбываются, даже если иногда не так, как задумано. Порой так даже вкуснее.',
- 'Берегите друг друга, смейтесь почаще и не забывайте смотреть на звёзды.',
- 'А теперь ещё разок… Вот! Почти звёзды!',
- 'С Новым 2027 годом, друзья! Ваш Филимон.'
-];
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const R=(a,b)=>a+Math.random()*(b-a);
-const star=(cx,cy,r)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?'L':'M')+(cx+Math.cos(a)*q).toFixed(1)+' '+(cy+Math.sin(a)*q).toFixed(1)}return `<path d="${d}Z" fill="#f0c36a"/>`};
-const circ=(L,f)=>L.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${f}"/>`).join('');
-const fir=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="-6" width="10" height="16" fill="#3b2a1c"/><path d="M0 -120L-34 -60h14L-44 -20h18L-54 10h108L26 -20h18L20 -60h14Z" fill="#1f5c47"/><path d="M0 -120L-16 -92q8 5 16 0q8 5 16 0Z M-30 -50q10 6 20 0q10 6 20 0q10 6 20 0L18 -58H-18Z" fill="#eef6f4" opacity=".9"/></g>`;
-function svg(){
- let st='';for(let i=0;i<46;i++){const x=R(10,950),y=R(8,300),r=R(.8,2.2);st+=`<circle class="fl-star" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fff6dc" style="animation-delay:${R(0,2.6).toFixed(2)}s"/>`}
- const coat=[[0,-40,36],[-30,-28,20],[30,-28,20],[0,-72,50],[-40,-62,29],[40,-62,29],[-25,-106,29],[25,-106,29],[0,-122,32],[-46,-36,18],[46,-36,18]];
- const sh=coat.map(c=>[c[0]+3,c[1]+6,c[2]]);
- return `<svg viewBox="0 0 960 540" aria-hidden="true">
-<defs><linearGradient id="flSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081613"/><stop offset=".6" stop-color="#14362f"/><stop offset="1" stop-color="#2a5c51"/></linearGradient>
-<radialGradient id="flPom"><stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#ffd76a"/><stop offset="1" stop-color="#e9a72e"/></radialGradient>
-<mask id="flMm"><rect width="960" height="540" fill="#fff"/><circle cx="890" cy="72" r="34" fill="#000"/></mask><radialGradient id="flMoon" cx=".4" cy=".4"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3dfa6"/></radialGradient></defs>
-<rect width="960" height="540" fill="url(#flSky)"/>${st}
-<circle cx="872" cy="84" r="62" fill="#f3dfa6" opacity=".06"/><circle cx="872" cy="84" r="38" fill="url(#flMoon)" mask="url(#flMm)"/>
-<path d="M0 400Q160 360 330 392T660 380T960 392V540H0Z" fill="#cfe2de"/>
-${fir(80,402,.9)}${fir(170,410,.62)}${fir(780,398,.8)}${fir(880,404,1.05)}${fir(700,410,.5)}
-<path d="M0 438Q200 418 420 436T960 430V540H0Z" fill="#eef6f4"/>
-<ellipse class="fl-shadow" cx="430" cy="452" rx="74" ry="11" fill="#0b1f1b" opacity=".14"/>
-<g class="fl-move"><g transform="translate(430 450)"><g class="fl-bob"><g class="fl-sq">
- <g class="fl-ride">${circ([[-80,4,30],[-38,-6,40],[16,-4,44],[66,4,32],[0,16,36],[-50,18,26],[50,18,26]],'#dcd8f2')}${circ([[-80,0,28],[-38,-10,38],[16,-8,42],[66,0,30],[0,12,34]],'#f6f4fd')}</g>
- <ellipse cx="-20" cy="-2" rx="17" ry="9" fill="#7a2430"/><ellipse cx="20" cy="-2" rx="17" ry="9" fill="#7a2430"/>
- ${circ(sh,'#cfc8ea')}${circ(coat,'#f7f5fd')}
- <circle cx="-14" cy="-82" r="14" fill="#fff" opacity=".7"/><circle cx="20" cy="-40" r="10" fill="#fff" opacity=".6"/>
- ${star(0,-100,7)}${star(0,-78,7)}${star(0,-56,7)}
- <g transform="translate(-40 -122)"><g class="fl-armL">${circ([[-10,14,17],[-20,32,16],[-28,50,15]],'#e6e1f6')}<circle cx="-32" cy="66" r="10" fill="#f6c9a8"/></g></g>
- <g transform="translate(40 -122)"><g class="fl-armR">${circ([[10,14,17],[20,32,16],[28,50,15]],'#e6e1f6')}
-  <g transform="translate(32 66) rotate(-25)"><rect x="-5" y="0" width="10" height="22" rx="2" fill="#a8771f"/><rect x="-7" y="20" width="14" height="24" rx="2" fill="#d9a743"/><rect x="-9" y="42" width="18" height="28" rx="3" fill="#f0c36a"/><rect x="-10" y="40" width="20" height="5" rx="2" fill="#8a5d14"/><rect x="-11" y="66" width="22" height="6" rx="2" fill="#8a5d14"/><ellipse cx="0" cy="72" rx="9" ry="3" fill="#9fd8ea"/>
-   <circle id="flTip" cx="0" cy="80" r="2" opacity="0"/><path class="fl-glint" d="M0 66L5 79L18 82L5 85L0 98L-5 85L-18 82L-5 79Z" fill="#fff6c8"/></g>
-  <circle cx="32" cy="66" r="10" fill="#f6c9a8"/></g></g>
- <rect x="-31" y="-160" width="62" height="15" rx="7" fill="#e8523f"/><path d="M-24 -160v15M-12 -160v15M0 -160v15M12 -160v15M24 -160v15" stroke="#f0c36a" stroke-width="3"/>
- <path d="M10 -150l14 40l-12 4l-12 -40z" fill="#e8523f"/><path d="M12 -106l-2 8M17 -108l0 8M22 -110l2 8" stroke="#e8523f" stroke-width="3" stroke-linecap="round"/>
- <g transform="translate(0 -150)"><g class="fl-head">
-  <circle cx="-35" cy="-36" r="8" fill="#eab593"/><circle cx="35" cy="-36" r="8" fill="#eab593"/>
-  <circle cx="0" cy="-36" r="36" fill="#f6c9a8"/>
-  <circle cx="-20" cy="-25" r="8" fill="#ff8f7e" opacity=".55"/><circle cx="20" cy="-25" r="8" fill="#ff8f7e" opacity=".55"/>
-  <g class="fl-pupils"><ellipse class="fl-eye" cx="-12" cy="-44" rx="3.8" ry="5.2" fill="#1d1712"/><ellipse class="fl-eye" cx="12" cy="-44" rx="3.8" ry="5.2" fill="#1d1712"/><circle cx="-10.6" cy="-46" r="1.3" fill="#fff"/><circle cx="13.4" cy="-46" r="1.3" fill="#fff"/></g>
-  <g class="fl-brow"><path d="M-20 -55q8 -6 16 0M4 -55q8 -6 16 0" stroke="#b5561f" stroke-width="4" stroke-linecap="round" fill="none"/></g>
-  <path class="fl-smile" d="M-8 -12q8 7 16 0" stroke="#7a2b25" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse class="fl-oh" cx="0" cy="-11" rx="4.5" ry="5.5" fill="#7a2b25"/>
-  <path d="M0 -27C-6 -31 -18 -32 -26 -26C-32 -21 -30 -13 -23 -14C-27 -18 -24 -22 -18 -21C-11 -20 -6 -23 0 -22Z" fill="#c8632d"/><path d="M0 -27C6 -31 18 -32 26 -26C32 -21 30 -13 23 -14C27 -18 24 -22 18 -21C11 -20 6 -23 0 -22Z" fill="#c8632d"/>
-  <circle cx="0" cy="-32" r="7" fill="#f0a98a"/>
-  <g transform="translate(0 -64)"><g class="fl-hat">
-   <path d="M-39 0C-41 -48 41 -48 39 0Z" fill="#2a9ec2"/><path d="M-30 -14q30 -10 60 0M-34 -26q34 -12 68 0" stroke="#1d7894" stroke-width="2" fill="none" opacity=".7"/>
-   <circle cx="-16" cy="-18" r="2.4" fill="#f0c36a"/><circle cx="13" cy="-28" r="2.4" fill="#f0c36a"/><circle cx="24" cy="-10" r="2" fill="#f0c36a"/>
-   <rect x="-42" y="-8" width="84" height="15" rx="7.5" fill="#1d7894"/><path d="M-34 -6v11M-24 -6v11M-14 -6v11M-4 -6v11M6 -6v11M16 -6v11M26 -6v11M36 -6v11" stroke="#2a9ec2" stroke-width="2.5" opacity=".8"/>
-   <circle class="fl-pom" cx="0" cy="-42" r="22" fill="#ffd76a" opacity=".3"/><circle id="flPom" cx="0" cy="-42" r="12" fill="url(#flPom)"/>
-  </g></g>
- </g></g>
-</g></g></g></g>
-</svg>`}
-function OGFIL(mount){
- let T=[],dead=false;
- const at=(ms,f)=>T.push(setTimeout(()=>{if(!dead)f()},ms));
- function build(){
-  T.forEach(clearTimeout);T=[];
-  let snow='';for(let i=0;i<55;i++){const s=R(.25,.7);snow+=`<i style="left:${R(0,100).toFixed(1)}%;width:${s.toFixed(2)}%;aspect-ratio:1;opacity:${R(.45,.95).toFixed(2)};animation-duration:${R(7,15).toFixed(1)}s;animation-delay:-${R(0,15).toFixed(1)}s"></i>`}
-  mount.innerHTML=`<div class="fl-st" id="flSt">${svg()}<div class="fl-snow">${snow}</div><div class="fl-fx" id="flFx"></div><div class="fl-title" id="flTitle">С Новым 2027 годом!</div></div><div class="fl-cap"><span class="fl-sub" id="flSub" aria-live="polite"></span></div>
-<div class="fl-bar"><button class="btn s" id="flAgain" hidden>Смотреть ещё раз</button><button class="btn o s" id="flShow">Показать весь текст</button></div><ol class="fl-txt" id="flTxt" hidden>${LINES.map(l=>`<li>${l}</li>`).join('')}</ol>`;
-  const S=mount.querySelector('#flSt'),fx=mount.querySelector('#flFx'),sub=mount.querySelector('#flSub'),ttl=mount.querySelector('#flTitle');
-  mount.querySelector('#flAgain').onclick=build;
-  mount.querySelector('#flShow').onclick=e=>{const t=mount.querySelector('#flTxt');t.hidden=!t.hidden;e.target.textContent=t.hidden?'Показать весь текст':'Скрыть текст'};
-  const on=c=>S.classList.add(c),off=c=>S.classList.remove(c);
-  const say=i=>{sub.classList.remove('on');at(260,()=>{sub.textContent=LINES[i];sub.classList.add('on')})};
-  const pos=id=>{const r=S.getBoundingClientRect(),e=S.querySelector(id).getBoundingClientRect();return{x:(e.left+e.width/2-r.left)/r.width*100,y:(e.top+e.height/2-r.top)/r.height*100}};
-  const el=(cls,html)=>{const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;fx.appendChild(d);return d};
-  const puff=(p)=>{for(let k=0;k<3;k++){const d=el('fl-puff');d.style.left=(p.x+R(-2,2))+'%';d.style.top=(p.y+R(-3,3))+'%';d.animate([{transform:'scale(.2)',opacity:1},{transform:'scale('+R(1.2,1.8)+')',opacity:0}],{duration:900+k*150,easing:'ease-out',fill:'forwards'})}};
-  const GROUND=79;
-  const toss=(p,dx,h,dur,delay,endY)=>{const d=el('fl-tg');d.style.left=p.x+'%';d.style.top=p.y+'%';d.style.opacity=0;const ey=endY??(GROUND+R(-1.5,1.5)),kf=[],n=22,rot=R(-540,540);
-   for(let k=0;k<=n;k++){const t=k/n;kf.push({left:(p.x+dx*t)+'%',top:(p.y+(ey-p.y)*t-h*4*t*(1-t))+'%',transform:`rotate(${rot*t}deg)`,opacity:1,offset:t*.82})}
-   kf.push({left:(p.x+dx*1.06)+'%',top:(ey-2.5)+'%',transform:`rotate(${rot*1.05}deg)`,opacity:1,offset:.91});
-   kf.push({left:(p.x+dx*1.1)+'%',top:ey+'%',transform:`rotate(${rot*1.1}deg)`,opacity:1,offset:1});
-   d.animate(kf,{duration:dur,delay,easing:'linear',fill:'forwards'});return d};
-  const sparks=p=>{const W=S.clientWidth/100;for(let k=0;k<16;k++){const d=el('fl-sp','✦'),a=R(-2.6,-.5),v=R(8,20)*W;d.style.left=p.x+'%';d.style.top=p.y+'%';d.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v}px) scale(${R(.8,1.6)})`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*v*1.25}px,${Math.sin(a)*v*1.25}px) scale(.2)`,opacity:0}],{duration:R(1400,2200),delay:k*40,easing:'ease-out',fill:'forwards'})}};
-  if(reduce){on('s-in');on('s-land');on('s-end');sub.textContent=LINES[8];sub.classList.add('on');ttl.classList.add('on');mount.querySelector('#flTxt').hidden=false;mount.querySelector('#flShow').hidden=true;return}
-  requestAnimationFrame(()=>requestAnimationFrame(()=>on('s-in')));
-  at(3200,()=>on('s-land'));
-  at(3500,()=>{on('s-wave');say(0)});
-  at(7600,()=>off('s-wave'));
-  at(8300,()=>say(1));
-  at(13200,()=>say(2));
-  at(15600,()=>on('s-up'));
-  at(16500,()=>on('s-magic'));
-  at(17300,()=>{off('s-magic');const p=pos('#flTip');puff(p);on('s-oh');for(let k=0;k<12;k++)toss(p,R(-38,30),R(18,34),R(1300,1900),k*70)});
-  at(19200,()=>{say(3);off('s-up')});
-  at(19700,()=>{off('s-oh');on('s-scratch')});
-  at(22000,()=>off('s-scratch'));
-  at(23800,()=>say(4));
-  at(28800,()=>say(5));
-  at(33800,()=>{say(6);on('s-look')});
-  at(37600,()=>off('s-look'));
-  at(38600,()=>say(7));
-  at(39600,()=>on('s-up'));
-  at(40500,()=>on('s-magic'));
-  at(41100,()=>{off('s-magic');const p=pos('#flTip');puff(p);sparks(p)});
-  at(41900,()=>{const h=pos('#flPom');const d=el('fl-tg');d.style.left=(h.x+.6)+'%';d.style.top='-8%';
-   d.animate([{top:'-8%',left:(h.x+.6)+'%',transform:'rotate(0)'},{top:(h.y-3)+'%',left:(h.x+.6)+'%',transform:'rotate(90deg)',offset:.45},{top:(h.y-14)+'%',left:(h.x+7)+'%',transform:'rotate(200deg)',offset:.65},{top:GROUND+'%',left:(h.x+13)+'%',transform:'rotate(360deg)'}],{duration:1500,easing:'ease-in',fill:'forwards'});
-   at(680,()=>{on('s-bonk');on('s-oh');off('s-up')});at(1400,()=>{off('s-bonk');off('s-oh')})});
-  at(44300,()=>{say(8);ttl.classList.add('on');on('s-wave');const r=pos('#flTitle');for(let k=0;k<3;k++)at(k*450,()=>sparks({x:R(25,75),y:r.y+R(-2,6)}))});
-  at(48500,()=>{off('s-wave');mount.querySelector('#flAgain').hidden=false});
- }
- build();
- return ()=>{dead=true;T.forEach(clearTimeout);T=[]};
-}
-return OGFIL;
-})();
-</script>
 
 <script>
 /* Санта пролетает справа налево: первый раз через 4 с, дальше каждую минуту */
