@@ -377,6 +377,7 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
 .tile{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:transform .2s}
 .tile:hover{transform:translateY(-3px)}
+#vt{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
 .tile svg{width:100%;height:auto;display:block;margin-bottom:10px}
 .tile b{display:block;font-size:17px;line-height:1.25}
 .tile .pr{display:inline-block;margin-top:8px;font-weight:800;color:var(--gold);white-space:nowrap}
@@ -2962,7 +2963,7 @@ const G=[
 {t:'На бис',n:'Озвучка',d:'Немая сцена на экране, голос с телефона. Чья озвучка смешнее, решает голосование.',f:'Каждый за себя',m:'15 мин',r:'+15 огоньков за игру',st:'ready',play:'voice'}
 ];
 const STL={ready:'Готово',dev:'Готовим',wait:'Нужны ваши файлы'};
-const V=[{p:20,fil:1},{p:30},{p:40},{p:50},{p:60},{p:100,big:1}];
+const V=[{p:20,fil:1},{p:20},{p:20},{p:20},{p:20},{p:20},{p:20}];
 const GF=[
 {p:15,n:'Право выбрать следующую игру'},{p:20,n:'Иммунитет от одного фанта'},{p:25,n:'Тост вне очереди и общая тишина'},
 {p:30,n:'Соперники исполняют куплет по вашему выбору'},{p:40,n:'Ведущий целый раунд обращается к вам на «Ваше величество»'},{p:80,n:'Главный приз вечера'}];
@@ -3095,15 +3096,15 @@ $('#bkN').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')
 /* surprises */
 const tv=(o,big)=>`<svg viewBox="0 0 160 112"><rect x="6" y="6" width="148" height="92" rx="14" fill="${big?'#ffcf4a':'#0e1d19'}"/><rect x="18" y="16" width="104" height="72" rx="10" fill="${o?'#2a9ec2':'#1a0204'}"/>${o?'<path d="M62 38v28l24-14z" fill="#fff4e8"/>':'<text x="70" y="62" text-anchor="middle" font-size="30" fill="#ffcf4a" font-family="Playfair Display,serif">?</text>'}<circle cx="138" cy="34" r="7" fill="#ff7a93"/><circle cx="138" cy="56" r="7" fill="#9fe3bd"/><path d="M40 98l-10 12M120 98l10 12" stroke="#0e1d19" stroke-width="6" stroke-linecap="round"/></svg>`;
 const box=(o,i)=>{const c=['#ff7a93','#2a9ec2','#0f7a4c','#ffcf4a','#fff4e8','#b3121f'][i%6];return `<svg viewBox="0 0 160 112"><rect x="30" y="${o?52:40}" width="100" height="${o?56:68}" rx="6" fill="${c}"/><rect x="74" y="${o?52:40}" width="12" height="${o?56:68}" fill="#ffcf4a" opacity=".9"/>${o?'<rect x="22" y="10" width="116" height="20" rx="5" fill="'+c+'" transform="rotate(-14 80 20)"/>':'<rect x="24" y="30" width="112" height="18" rx="5" fill="'+c+'"/><path d="M80 30c-14-22-30-14-20-2zM80 30c14-22 30-14 20-2z" fill="#ffcf4a"/>'}</svg>`};
-const drawV=()=>{$('#vt').innerHTML=V.map((v,i)=>{const o=S.ov[i];return `<button class="tile ${o?'open':''}" data-v="${i}">${tv(o,v.big)}<b>${v.big?'Главное поздравление':'Поздравление №'+(i+1)}</b><span class="pr">${o?'Открыто':v.p+' огоньков'}</span></button>`}).join('')};
+const drawV=()=>{$('#vt').innerHTML=V.map((v,i)=>{const o=S.ov[i];return `<button class="tile ${o?'open':''}" data-v="${i}">${tv(o)}<b>Поздравление №${i+1}</b><span class="pr">${o?'Открыто':v.p+' огоньков'}</span></button>`}).join('')};
 const drawG=()=>{$('#gt').innerHTML=GF.map((g,i)=>{const o=S.og[i];return `<button class="tile ${o?'open':''}" data-gf="${i}">${box(o,i)}<b>${o?esc(g.n):'Коробка №'+(i+1)}</b><span class="pr">${o?'Открыто':g.p+' огоньков'}</span></button>`}).join('')};
 const pay=(el,p,done)=>{if(S.bank<p){el.classList.remove('no');void el.offsetWidth;el.classList.add('no');open(`<h3>Не хватает огоньков</h3><p>Нужно ещё <b>${p-S.bank}</b>. Сыграйте в игру из программы, чтобы пополнить банк.</p>`);return}
  bank(-p);done();const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,90);setTimeout(()=>salute(3),300)};
 /* ролики лежат в IndexedDB этого браузера: файл выбирают один раз, на сайт он не загружается */
 const VDB=(()=>{let p=null;const db=()=>p||(p=new Promise((ok,no)=>{const q=indexedDB.open('og27video',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}).catch(e=>{p=null;throw e}));
  const tx=(m,f)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('v',m),q=f(t.objectStore('v'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error||q.error)}));
- return {get:k=>tx('readonly',o=>o.get(k)),set:(k,v)=>tx('readwrite',o=>o.put(v,k)),del:k=>tx('readwrite',o=>o.delete(k))}})();
-const vName=i=>V[i].big?'Главное поздравление':'Поздравление №'+(i+1);
+ return {get:k=>tx('readonly',o=>o.get(k)),set:(k,v)=>tx('readwrite',o=>o.put(v,k)),del:k=>tx('readwrite',o=>o.delete(k)),clear:()=>tx('readwrite',o=>o.clear())}})();
+const vName=i=>'Поздравление №'+(i+1);
 const vOk=f=>new Promise(ok=>{const u=URL.createObjectURL(f),p=document.createElement('video');let d=0;const fin=x=>{if(d)return;d=1;clearTimeout(t);p.removeAttribute('src');URL.revokeObjectURL(u);ok(x)};const t=setTimeout(()=>fin(false),12000);p.preload='auto';p.muted=true;p.onloadeddata=()=>fin(p.videoWidth>0);p.onerror=()=>fin(false);p.src=u});
 const vPick=async(i,f,say)=>{say('Проверяю видео…');if(!await vOk(f)){say('Браузер не может показать этот файл. Нужен обычный MP4');return false}
  try{await VDB.set(i,{b:f,n:f.name});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}return true}catch(e){say('Не удалось сохранить: не хватает места или браузер в режиме инкогнито');return false}};
@@ -3168,7 +3169,7 @@ addEventListener('keydown',e=>{
   k==='g'?togG():togT();
 });
 })();
-/* «Начать вечер с нуля»: очки, итоги и прогресс всех игр, огоньки, поздравления, подарки. Игроки, телефоны (комната QR), песни и фото остаются. */
+/* «Начать вечер с нуля»: очки, итоги и прогресс всех игр, огоньки, поздравления, подарки. Игроки, телефоны (комната QR), песни и фото остаются; видео-поздравления удаляются или остаются по выбору. */
 const resetEvening=()=>{
  S.bank=0;bkLast=0;bkDraw('');S.teams.forEach(t=>t.s=0);S.gpts={};S.played={};S.started={};S.ov={};S.og={};S.used=[];
  ['sv','fr'].forEach(k=>{S[k]=Object.assign(S[k]||{},{k:0,R:null,used:{},pts:[],cat:{},mod:{},fin:null})});
@@ -3184,8 +3185,8 @@ const resetEvening=()=>{
  try{bzAll()}catch(e){}
  try{salute(6)}catch(e){}
 };
-$('#reset').onclick=()=>open(`<h3>Начать вечер с нуля?</h3><p>Обнулятся очки и итоги всех игр, отметки «сыграно», счётчики уже сыгранных вопросов (все снова станут новыми), огоньки (станет 0), открытые поздравления, подарки и предсказания. Игроки, подключённые телефоны и загруженные песни и фото останутся.</p><div class="tools"><button class="btn" id="rsy">Да, обнулить</button><button class="btn o" id="rsn">Отмена</button></div>`);
-$('#mb').addEventListener('click',e=>{if(e.target.id==='rsn')close();if(e.target.id==='rsy'){resetEvening();close()}
+$('#reset').onclick=()=>open(`<h3>Начать вечер с нуля?</h3><p>Обнулятся очки и итоги всех игр, отметки «сыграно», счётчики уже сыгранных вопросов (все снова станут новыми), огоньки (станет 0), открытые поздравления, подарки и предсказания. Игроки, подключённые телефоны и загруженные песни и фото останутся.</p><p><b>Загруженные видео-поздравления тоже удалятся</b>, их нужно будет выбрать заново. Если это была репетиция, нажмите «Обнулить, видео оставить».</p><div class="tools"><button class="btn" id="rsy">Обнулить всё, и видео</button><button class="btn" id="rsv">Обнулить, видео оставить</button><button class="btn o" id="rsn">Отмена</button></div>`);
+$('#mb').addEventListener('click',e=>{if(e.target.id==='rsn')close();if(e.target.id==='rsv'){resetEvening();close()}if(e.target.id==='rsy'){resetEvening();close();VDB.clear().catch(()=>open('<h3>Видео не удалились</h3><p>Остальное обнулено. Уберите ролики вручную: «Поздравления» → «Загрузить видео» → «Убрать».</p>'))}
  if(e.target.id==='plY'){playedYes(e.target.dataset.g);close()}if(e.target.id==='plN')close()});
 
 
