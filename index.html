@@ -445,7 +445,7 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
     <h2>Видео-поздравления</h2>
     <p class="lead">Каждый телевизор открывается за огоньки из банка (за каждую сыгранную игру — +15 огоньков). Внутри поздравление от кого-то из близких, кто он — узнаете, когда откроете.</p>
     <div class="tiles" id="vt"></div>
-    <p class="hint">Первый телевизор уже с сюрпризом. В остальных пока заглушки: откройте экран и выберите видео с компьютера, чтобы проверить. Настоящие ролики встроим, когда соберёте их.</p>
+    <div class="tools" style="margin-top:14px"><button class="btn o s" id="vSet">Загрузить видео</button><span class="hint" id="vMsg" style="align-self:center">Ролики хранятся только в браузере этого ноутбука, в интернет не попадают.</span></div>
   </div>
 </section>
 
@@ -507,6 +507,8 @@ h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:ba
 .x{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg2);color:var(--ink);font-size:26px;cursor:pointer}
 .timer{font-family:Playfair Display,serif;font-size:72px;color:var(--gold);text-align:center;font-variant-numeric:tabular-nums}
 video{width:100%;border-radius:12px;background:#000;margin-top:12px}
+.box.wide video{max-height:calc(90vh - 170px);object-fit:contain}
+.vrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}.vrow>span{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.vrow small{display:block;opacity:.75}
 input[type=file]{font:15px Manrope,sans-serif;color:var(--ink);margin-top:10px;max-width:100%}
 </style>
 <style>
@@ -3083,9 +3085,31 @@ const drawV=()=>{$('#vt').innerHTML=V.map((v,i)=>{const o=S.ov[i];return `<butto
 const drawG=()=>{$('#gt').innerHTML=GF.map((g,i)=>{const o=S.og[i];return `<button class="tile ${o?'open':''}" data-gf="${i}">${box(o,i)}<b>${o?esc(g.n):'Коробка №'+(i+1)}</b><span class="pr">${o?'Открыто':g.p+' огоньков'}</span></button>`}).join('')};
 const pay=(el,p,done)=>{if(S.bank<p){el.classList.remove('no');void el.offsetWidth;el.classList.add('no');open(`<h3>Не хватает огоньков</h3><p>Нужно ещё <b>${p-S.bank}</b>. Сыграйте в игру из программы, чтобы пополнить банк.</p>`);return}
  bank(-p);done();const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,90);setTimeout(()=>salute(3),300)};
-const showV=i=>{const v=V[i];if(v.fil&&window.OGFIL){open(`<h3>Поздравление №1</h3><div id="flM"></div>`);const bx=$('#modal .box');bx.classList.add('wide');let stop=null;try{stop=window.OGFIL($('#flM'))}catch(x){console.error(x)}onClose=()=>{if(stop)stop();bx.classList.remove('wide')};return}open(`<h3>${v.big?'Главное поздравление':'Поздравление №'+(i+1)}</h3><p>Здесь будет видео от одного из ваших друзей. Пока можно проверить, как это выглядит: выберите любой ролик с компьютера.</p><input type="file" id="vf" accept="video/*"><video id="vp" controls playsinline hidden></video>`);
- let url=null;$('#vf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);const p=$('#vp');p.src=url;p.hidden=false;p.play().catch(()=>{})};
- onClose=()=>{const p=$('#vp');if(p)p.pause();if(url)URL.revokeObjectURL(url)}};
+/* ролики лежат в IndexedDB этого браузера: файл выбирают один раз, на сайт он не загружается */
+const VDB=(()=>{let p=null;const db=()=>p||(p=new Promise((ok,no)=>{const q=indexedDB.open('og27video',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}).catch(e=>{p=null;throw e}));
+ const tx=(m,f)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('v',m),q=f(t.objectStore('v'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error||q.error)}));
+ return {get:k=>tx('readonly',o=>o.get(k)),set:(k,v)=>tx('readwrite',o=>o.put(v,k)),del:k=>tx('readwrite',o=>o.delete(k))}})();
+const vName=i=>V[i].big?'Главное поздравление':'Поздравление №'+(i+1);
+const vOk=f=>new Promise(ok=>{const u=URL.createObjectURL(f),p=document.createElement('video');let d=0;const fin=x=>{if(d)return;d=1;clearTimeout(t);p.removeAttribute('src');URL.revokeObjectURL(u);ok(x)};const t=setTimeout(()=>fin(false),12000);p.preload='auto';p.muted=true;p.onloadeddata=()=>fin(p.videoWidth>0);p.onerror=()=>fin(false);p.src=u});
+const vPick=async(i,f,say)=>{say('Проверяю видео…');if(!await vOk(f)){say('Браузер не может показать этот файл. Нужен обычный MP4');return false}
+ try{await VDB.set(i,{b:f,n:f.name});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}return true}catch(e){say('Не удалось сохранить: не хватает места или браузер в режиме инкогнито');return false}};
+const vSetup=async()=>{open(`<h3>Видео для поздравлений</h3><p>Выберите файл один раз. Он сохранится в браузере этого ноутбука и сам включится, когда откроют поздравление.</p><div id="vList">${V.map((v,i)=>`<div class="vrow" data-r="${i}"><span><b>${vName(i)}</b><small>…</small></span><label class="btn s" style="cursor:pointer">Выбрать<input type="file" accept="video/*" data-vf="${i}" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="btn o s" data-vd="${i}" hidden>Убрать</button></div>`).join('')}</div>`);
+ const L=$('#vList'),row=i=>L.querySelector(`[data-r="${i}"]`),say=(i,t)=>{row(i).querySelector('small').textContent=t};
+ const draw=async i=>{let x=null;try{x=await VDB.get(i)}catch(e){}say(i,x?'Готово ✓ '+x.n:V[i].fil?'Видео нет, покажем Звездочёта Филимона':'Видео пока нет');row(i).querySelector('[data-vd]').hidden=!x};
+ V.forEach((_,i)=>draw(i));
+ L.addEventListener('change',async e=>{const i=e.target.dataset.vf,f=e.target.files&&e.target.files[0];if(i===undefined||!f)return;e.target.value='';if(await vPick(+i,f,t=>say(i,t)))draw(+i)});
+ L.addEventListener('click',async e=>{const b=e.target.closest('[data-vd]');if(!b)return;try{await VDB.del(+b.dataset.vd)}catch(x){}draw(+b.dataset.vd)})};
+$('#vSet').onclick=vSetup;
+const showFil=()=>{open(`<h3>Поздравление №1</h3><div id="flM"></div>`);const bx=$('#modal .box');bx.classList.add('wide');let stop=null;try{stop=window.OGFIL($('#flM'))}catch(x){console.error(x)}onClose=()=>{if(stop)stop();bx.classList.remove('wide')}};
+let vBusy=false;
+const showV=async i=>{if(vBusy)return;vBusy=true;const v=V[i];let x=null;try{x=await VDB.get(i)}catch(e){}vBusy=false;if(onClose){onClose();onClose=null}
+ if(!x){if(v.fil&&window.OGFIL)return showFil();
+  open(`<h3>${vName(i)}</h3><p>Видео ещё не загружено. Выберите файл с этого ноутбука, он сразу включится.</p><input type="file" id="vf" accept="video/*"><p class="hint" id="vfm"></p>`);
+  $('#vf').onchange=async e=>{const f=e.target.files[0];if(f&&await vPick(i,f,t=>{const m=$('#vfm');if(m)m.textContent=t})&&$('#vfm'))showV(i)};return}
+ const url=URL.createObjectURL(x.b);open(`<h3>${vName(i)}</h3><video id="vp" controls playsinline></video>${v.fil&&window.OGFIL?'<div class="tools" style="margin-top:10px;justify-content:center"><button class="btn o s" id="vFil">Ещё сюрприз ✦</button></div>':''}`);
+ const bx=$('#modal .box'),p=$('#vp');bx.classList.add('wide');p.src=url;p.play().catch(()=>{});
+ const end=()=>{p.pause();setTimeout(()=>URL.revokeObjectURL(url),500);bx.classList.remove('wide')};onClose=end;
+ const fb=$('#vFil');if(fb)fb.onclick=()=>{end();onClose=null;showFil()}};
 $('#vt').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.v;
  if(S.ov[i])return showV(i);pay(t,V[i].p,()=>{S.ov[i]=1;save();drawV();showV(i)})});
 $('#gt').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const i=+t.dataset.gf;const g=GF[i];
